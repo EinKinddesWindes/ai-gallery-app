@@ -91,6 +91,75 @@ export default function Galerie() {
     };
   }, [active]);
 
+  
+  const Frame = ({ work, className = "" }) => (
+    <button
+      type="button"
+      className={`c3-frame ${className}`}
+      onClick={() => openArt(work.id - 1)}
+      aria-label={`${work.label}: ${work.description} vergrößern`}
+      title="Bild vergrößern"
+    >
+      <span className="c3-mat"><img src={work.src} alt={work.description} loading={work.id < 5 ? "eager" : "lazy"} decoding="async" /></span>
+      <span className="c3-plaque">{work.label}</span>
+    </button>
+  );
+
+  return (
+    <main className="c3-museum">
+      <style>{styles}</style>
+      <div className="c3-shell">
+        <p className="c3-eyebrow">CLARA KANG · VIRTUELLE GALERIE</p>
+        <h1>Bilderwelten</h1>
+        {!entered ? (
+          <>
+            <p className="c3-lead">Vier Bücher, vier Bilderwelten. Entdecken Sie meine Bilderbuchillustrationen in virtuellen Ausstellungsräumen.</p>
+            <div className="c3-room-grid">
+              {roomCards.map((r, i) => (
+                <article className={`c3-room-tile ${!r.available ? "c3-unavailable" : ""}`} key={r.title}>
+                  <div className="c3-tile-cover">{r.image ? <img src={r.image} alt="Adilia – Illustration" /> : <span aria-hidden="true">✦</span>}</div>
+                  <div className="c3-tile-copy">
+                    <p className="c3-eyebrow">RAUM {String(i + 1).padStart(2, "0")}</p>
+                    <h2>{r.title}</h2><p>{r.sub}</p>
+                    {r.available
+                      ? <button className="c3-link" type="button" onClick={() => {setEntered(true);setSection(0);setMobileIndex(0);window.scrollTo({top:0,behavior:"smooth"});}}>Ausstellung betreten →</button>
+                      : <span className="c3-soon">In Vorbereitung</span>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <button type="button" className="c3-link c3-back" onClick={() => {setEntered(false);window.scrollTo({top:0,behavior:"smooth"});}}>← Alle Ausstellungsräume</button>
+            <div className="c3-heading"><div><p className="c3-eyebrow">RAUM 01 · BILDERBUCHILLUSTRATIONEN</p><h2>Adilia</h2></div><span>24 Werke</span></div>
+            <p className="c3-lead">Erkunden Sie die Bildwelt von Adilia. Wählen Sie ein gerahmtes Bild, um es groß zu betrachten.</p>
+
+            <div className="c3-desktop-room">
+              <div className="c3-room-label"><span className="c3-sparkle">✦</span> AUSSTELLUNG ADILIA <span className="c3-sparkle">✦</span></div>
+              <div className="c3-perspective-stage" aria-label={`Ausstellungsbereich ${section + 1} von ${SECTIONS}`}>
+                <div className="c3-ceiling" aria-hidden="true" />
+                <div className="c3-back-wall">
+                  <div className="c3-back-art">{group[0] && <Frame work={group[0]} />}{group[1] && <Frame work={group[1]} />}</div>
+                </div>
+                <div className="c3-side-wall c3-left-wall">{group[2] && <Frame work={group[2]} />}</div>
+                <div className="c3-side-wall c3-right-wall">{group[3] && <Frame work={group[3]} />}</div>
+                <div className="c3-floor" aria-hidden="true" />
+                <div className="c3-floor-shine" aria-hidden="true" />
+              </div>
+              <p className="c3-instruction">Klicken Sie auf ein Bild, um es zu vergrößern. Wechseln Sie mit den Pfeilen zum nächsten Wandabschnitt.</p>
+              <div className="c3-navigation">
+                <button type="button" onClick={() => changeSection(-1)} disabled={section===0}>← Vorheriger Bereich</button>
+                <span>BEREICH {String(section + 1).padStart(2, "0")} / {String(SECTIONS).padStart(2, "0")}</span>
+                <button type="button" onClick={() => changeSection(1)} disabled={section===SECTIONS-1}>Nächster Bereich →</button>
+              </div>
+            </div>
+
+            <div className="c3-mobile-room">
+              <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
+              <div className="c3-mobile-wall"><Frame work={art[mobileIndex]} /></div>
+              <p className="c3-mobile-description">{art[mobileIndex].description}</p>
+
                 <div className="c3-navigation c3-mobile-nav">
                 <button type="button" onClick={() => changeMobile(-1)} disabled={mobileIndex===0}>← Zurück</button>
                 <span>{mobileIndex + 1} / {art.length}</span>
