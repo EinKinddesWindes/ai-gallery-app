@@ -15,6 +15,7 @@ import Butterflies from "./components/Butterflies";
 import Forschung from "./pages/Forschung";
 import Projekte from "./pages/Projekte";
 import Aktuelles from "./pages/Aktuelles";
+import Galerie from "./pages/Galerie";
 import AdminLogin from "./components/AdminLogin";
 
 const BOOKS = [
@@ -28,6 +29,7 @@ const BOOKS = [
 const MENU = [
   { id: "startseite", label: "Startseite" },
   { id: "buecher", label: "Bücher" },
+  { id: "galerie", label: "Galerie" },
   { id: "projekte", label: "Projekte" },
   { id: "forschung", label: "Forschung" },
   { id: "aktuelles", label: "Aktuelles" },
@@ -263,6 +265,8 @@ export default function App() {
         </section>
       )}
 
+      {page === "galerie" && <Galerie />}
+      
       {page === "projekte" && <Projekte admin={admin} />}
 
       {page === "forschung" && <Forschung admin={admin} />}
