@@ -155,7 +155,8 @@ useEffect(() => {
               />
               <p className="c3-instruction">Mit der Maus umsehen · W / A / S / D zum Gehen · Bilder anklicken zum Vergrößern.</p>
             </div>
- <div className="c3-mobile-room">
+
+            <div className="c3-mobile-room">
               <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
               <div className="c3-mobile-wall"><Frame work={art[mobileIndex]} /></div>
               <p className="c3-mobile-description">{art[mobileIndex].description}</p>
@@ -166,7 +167,7 @@ useEffect(() => {
               </div>
             </div>
 
-            <div className="c3-end"><span aria-hidden="true">✦</span><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
+             <div className="c3-end"><span aria-hidden="true">✦</span><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
           </>
         )}
       </div>
@@ -226,7 +227,7 @@ try {
  let yaw = 0, pitch = 0;
  function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}
  orient();
- const ambient = new THREE.HemisphereLight(0xfffaf0,0xaea189,2.1); scene.add(ambient);
+  const ambient = new THREE.HemisphereLight(0xfffaf0,0xaea189,2.1); scene.add(ambient);
  const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
  const wall=mat(0xece7dd),wood=mat(0xb69b77), trim=mat(0xfaf8f1),brass=mat(0xb5a076,.35);
  function box(w,h,d,x,y,z,m){const obj=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);obj.position.set(x,y,z);scene.add(obj);return obj;}
@@ -235,17 +236,31 @@ try {
  box(.18,4.5,75,-7,2.25,-12,wall);
  box(.18,4.5,75,7,2.25,-12,wall);
  box(14,4.5,.15,0,2.25,-49.4,wall);
- const floorCanvas=document.createElement('canvas'); floorCanvas.width=512;floorCanvas.height=512;
- const fc=floorCanvas.getContext('2d');fc.fillStyle='#bba17f';fc.fillRect(0,0,512,512);
- for(let y=0;y<512;y+=64){fc.fillStyle=(y/64)%2?'#c4ac88':'#ae9475';fc.fillRect(0,y,512,64);fc.strokeStyle='#7d685240';fc.lineWidth=2;fc.beginPath();fc.moveTo(0,y);fc.lineTo(512,y);fc.stroke();}
- fc.strokeStyle='#67543d35';for(let y=0;y<512;y+=64){const off=(y/64)%2?256:0;for(let x=off;x<512;x+=256){fc.beginPath();fc.moveTo(x,y);fc.lineTo(x,y+64);fc.stroke();}}
- const floorTex=new THREE.CanvasTexture(floorCanvas);floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(3.2,12);floorTex.colorSpace=THREE.SRGBColorSpace;
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,75),new THREE.MeshStandardMaterial({map:floorTex,roughness:.72}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.01,-12);scene.add(floor);
+ // Heller Naturstein statt brauner Querstreifen: dezente cremefarbene Kalksteinplatten.
+ const floorCanvas=document.createElement('canvas'); floorCanvas.width=1024;floorCanvas.height=1024;
+ const fc=floorCanvas.getContext('2d');
+ fc.fillStyle='#e7e1d5';fc.fillRect(0,0,1024,1024);
+ // Dezente lebendige Steinstruktur, keine auffaelligen Balken.
+ let seed=217;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<3200;i++){
+   const x=rnd()*1024,y=rnd()*1024,r=1+rnd()*17;
+   fc.fillStyle=rnd()>.48?'rgba(255,251,242,0.08)':'rgba(126,115,98,0.025)';
+   fc.beginPath();fc.ellipse(x,y,r,r*.3,rnd()*Math.PI,0,Math.PI*2);fc.fill();
+ }
+ // Grossformatige Steinplatten mit sehr feinen Fugen.
+ fc.strokeStyle='rgba(137,127,111,0.12)';fc.lineWidth=1.5;
+ for(let y=0;y<=1024;y+=256){fc.beginPath();fc.moveTo(0,y);fc.lineTo(1024,y);fc.stroke();}
+ for(let row=0;row<4;row++){
+   const offset=(row%2)*256;
+   for(let x=offset;x<=1024;x+=512){fc.beginPath();fc.moveTo(x,row*256);fc.lineTo(x,(row+1)*256);fc.stroke();}
+ }
+ const floorTartTargetsex=new THREE.CanvasTexture(floorCanvas);floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(1.35,5.5);floorTex.colorSpace=THREE.SRGBColorSpace;
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,75),new THREE.MeshStandardMaterial({map:floorTex,roughness:.83,metalness:0.02}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.01,-12);scene.add(floor);
  for(const x of [-6.83,6.83]){
   box(.18,.22,75,x,.12,-12,trim);box(.10,.10,75,x,4.35,-12,trim);
   box(.06,.035,75,x,1.08,-12,trim);
  }
- // Directional spotlights and their visible ceiling housings.
+  // Directional spotlights and their visible ceiling housings.
  const lampMat=mat(0x3f403d,.2),lightRing=mat(0xe5d3aa,.3);
  for(let i=0;i<12;i++){
    const z=18.5-i*5.7;
@@ -286,12 +301,23 @@ try {
    const lt=new THREE.CanvasTexture(labelC);lt.colorSpace=THREE.SRGBColorSpace;
    const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.76,.19),new THREE.MeshBasicMaterial({map:lt}));plaque.position.set(0,-1.16,.11);g.add(plaque);
  }
- artworks.forEach(addArtwork);
+artworks.forEach(addArtwork);
  // Nameplate at the far end of the hall.
- const titleC=document.createElement('canvas');titleC.width=1024;titleC.height=256;
- const tc=titleC.getContext('2d');tc.fillStyle='#ece7dd';tc.fillRect(0,0,1024,256);tc.fillStyle='#375646';tc.textAlign='center';tc.font='86px Georgia';tc.fillText('ADILIA',512,116);tc.font='30px Arial';tc.fillText('EINE BILDERWELT VON CLARA KANG',512,185);
- const titleTex=new THREE.CanvasTexture(titleC);titleTex.colorSpace=THREE.SRGBColorSpace;
- const titleMesh=new THREE.Mesh(new THREE.PlaneGeometry(7.5,1.9),new THREE.MeshBasicMaterial({map:titleTex}));titleMesh.position.set(0,2.2,-49.26);scene.add(titleMesh);
+ // Edle Signatur an der Stirnwand: tiefes Smaragdgruen und warmes Gold.
+ // MeshBasicMaterial ohne Nebel/Tonemapping haelt die Schrift auch aus der Ferne klar.
+ const titleC=document.createElement('canvas');titleC.width=1536;titleC.height=432;
+ const tc=titleC.getContext('2d');
+ tc.fillStyle='#163a33';tc.fillRect(0,0,1536,432);
+ const grad=tc.createLinearGradient(0,0,1536,432);grad.addColorStop(0,'rgba(255,255,255,0.07)');grad.addColorStop(.5,'rgba(255,255,255,0)');grad.addColorStop(1,'rgba(0,0,0,0.16)');tc.fillStyle=grad;tc.fillRect(0,0,1536,432);
+ tc.strokeStyle='#b99d60';tc.lineWidth=9;tc.strokeRect(27,27,1482,378);
+ tc.strokeStyle='rgba(233,214,164,.5)';tc.lineWidth=2;tc.strokeRect(43,43,1450,346);
+ tc.textAlign='center';tc.textBaseline='middle';
+ tc.fillStyle='#f0dbab';tc.font='bold 174px Georgia, serif';tc.fillText('ADILIA',768,204);
+ tc.font='34px Arial, sans-serif';tc.fillStyle='#e5d7b6';tc.fillText('EINE BILDERWELT VON CLARA KANG',768,310);
+ const titleTex=new THREE.CanvasTexture(titleC);titleTex.colorSpace=THREE.SRGBColorSpace;titleTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ const titleMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.2,2.6),new THREE.MeshBasicMaterial({map:titleTex,side:THREE.DoubleSide,fog:false,toneMapped:false}));titleMesh.position.set(0,2.28,-49.20);scene.add(titleMesh);
+ // Schlanker Messingabschluss unter dem Schild.
+ box(9.25,.045,.09,0,.92,-49.11,brass);
  const keys=new Set();let dragging=false,moved=false,downX=0,downY=0,lastX=0,lastY=0;
  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>7)moved=true;yaw-=dx*.0038;pitch=Math.max(-.55,Math.min(.55,pitch-dy*.0038));orient();lastX=e.clientX;lastY=e.clientY;});
@@ -448,7 +474,3 @@ const styles = `
 @media(max-width:450px){.c3-mobile-wall{padding:26px 13px 54px;min-height:260px}.c3-museum .c3-mobile-wall .c3-frame{border-width:7px;padding:7px}.c3-navigation button{padding:10px 9px;font-size:12px}.c3-navigation span{font-size:10px;letter-spacing:.4px}.c3-lightbox-header,.c3-lightbox-footer{min-height:56px}.c3-lightbox-image img{max-height:calc(100dvh - 135px)}}
 @media(prefers-reduced-motion:reduce){.c3-frame,.c3-lightbox-image img{transition:none!important}}
 `;
-
-
-
-            
