@@ -90,8 +90,8 @@ export default function Galerie() {
       window.removeEventListener("keydown", onKey);
     };
   }, [active]);
-
   
+
   const Frame = ({ work, className = "" }) => (
     <button
       type="button"
@@ -159,8 +159,7 @@ export default function Galerie() {
               <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
               <div className="c3-mobile-wall"><Frame work={art[mobileIndex]} /></div>
               <p className="c3-mobile-description">{art[mobileIndex].description}</p>
-
-                <div className="c3-navigation c3-mobile-nav">
+              <div className="c3-navigation c3-mobile-nav">
                 <button type="button" onClick={() => changeMobile(-1)} disabled={mobileIndex===0}>← Zurück</button>
                 <span>{mobileIndex + 1} / {art.length}</span>
                 <button type="button" onClick={() => changeMobile(1)} disabled={mobileIndex===art.length-1}>Weiter →</button>
@@ -192,7 +191,7 @@ export default function Galerie() {
 const styles = `
 .c3-museum {background:#f7f5ef;color:#294a3d;min-height:75vh;padding:35px 0 90px;font-family:Georgia,serif}
 .c3-museum * {box-sizing:border-box}
-.c3-shell {max-width:1320px;margin:0 auto;padding:0 6%}
+ .c3-shell {max-width:1320px;margin:0 auto;padding:0 6%}
 .c3-eyebrow {font:11px/1.6 Arial,sans-serif;letter-spacing:2.2px;color:#877963;margin:0 0 9px}
 .c3-museum h1 {font-size:clamp(30px,4vw,46px);font-weight:400;margin:0 0 18px}
 .c3-lead {font:15px/1.85 Arial,sans-serif;max-width:790px;color:#666a60;margin:0 0 28px}
@@ -215,24 +214,69 @@ const styles = `
 .c3-room-label{text-align:center;background:#e9e4d7;color:#87775b;border:1px solid #d5cfbf;border-bottom:0;font:11px/1.6 Arial,sans-serif;letter-spacing:2.3px;padding:13px}
 .c3-sparkle{padding:0 18px;color:#a88f60}
 /* Ein begehbar wirkender Raum mit Perspektive und Seitenwänden. */
-.c3-perspective-stage{isolation:isolate;position:relative;width:100%;height:clamp(410px,48vw,625px);overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fbf8ee 0,#e9e4d6 65%,#cec8b6 100%);perspective:1050px;perspective-origin:50% 40%;border:1px solid #d2c8b4;box-shadow:0 14px 35px #493b251c}
-.c3-ceiling{position:absolute;z-index:1;left:0;right:0;top:0;height:19%;background:linear-gradient(180deg,#f9f6ec,#e9e3d3);clip-path:polygon(0 0,100% 0,74% 100%,26% 100%)}
-.c3-back-wall{position:absolute;z-index:2;inset:10% 25% 22%;background:linear-gradient(105deg,#ede9dd,#fffdf5 46%,#eee9dd);border:1px solid #e6decb;box-shadow:inset 0 0 40px #d4c9ae52;display:flex;align-items:center;justify-content:center}
-.c3-back-art{width:93%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;align-items:center}
-.c3-side-wall{position:absolute;z-index:3;top:0;bottom:19%;width:31%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#d9d3c3,#eee9dc);box-shadow:inset 0 0 24px #a0968150}
-.c3-left-wall{left:0;clip-path:polygon(0 0,100% 13%,100% 85%,0 100%);background:linear-gradient(90deg,#d3cbbb,#eee9db)}
-.c3-right-wall{right:0;clip-path:polygon(0 13%,100% 0,100% 100%,0 85%);background:linear-gradient(90deg,#eee9db,#d3cbbb)}
-.c3-left-wall>.c3-frame{transform:perspective(750px) rotateY(26deg) scale(.87)}
-.c3-right-wall>.c3-frame{transform:perspective(750px) rotateY(-26deg) scale(.87)}
-.c3-floor{position:absolute;z-index:4;bottom:0;left:0;right:0;height:25%;background:repeating-linear-gradient(90deg,transparent 0,transparent 10%,#ffffff22 10.1%,transparent 10.5%),linear-gradient(180deg,#c8bba4,#aa9478);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);pointer-events:none}
-.c3-floor-shine{position:absolute;z-index:4;bottom:0;left:0;right:0;height:11%;background:linear-gradient(180deg,transparent,#ffffff21);pointer-events:none}
+/* Einheitlicher Fluchtpunkt: die vier Flächen treffen sich exakt
+   an den Ecken der Rückwand (25/75 % x, 12/77 % y). */
+.c3-perspective-stage {
+  isolation:isolate;position:relative;width:100%;height:clamp(410px,48vw,625px);
+  overflow:hidden;background:#e8e1d3;border:1px solid #d5ccbd;
+  box-shadow:0 12px 30px rgba(62,48,30,.12);
+}
+.c3-ceiling {
+  position:absolute;z-index:1;inset:0;
+  clip-path:polygon(0 0,100% 0,75% 12%,25% 12%);
+  background:linear-gradient(to bottom,#f8f6f0,#e7e2d7);
+}
+.c3-back-wall {
+  position:absolute;z-index:2;left:25%;right:25%;top:12%;bottom:23%;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 25%,#fffcf5 0%,#f1ece2 80%,#e8e0d3 100%);
+  box-shadow:inset 0 0 22px rgba(119,100,70,.11);
+}
+.c3-back-art {width:93%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;align-items:center}
+/* Seitenwände als vollständige Flächen, passend zur Rückwand. */
+.c3-side-wall {
+  position:absolute;z-index:3;inset:0;
+  display:block;
+  background:#e5ded2;
+}
+.c3-left-wall {
+  clip-path:polygon(0 0,25% 12%,25% 77%,0 100%);
+  background:linear-gradient(90deg,#d9d2c5 0%,#ede8dd 85%,#f0ece3 100%);
+}
+.c3-right-wall {
+  clip-path:polygon(75% 12%,100% 0,100% 100%,75% 77%);
+  background:linear-gradient(90deg,#f0ece3,#d8d0c3);
+}
+/* Parkettboden: derselbe Fluchtpunkt, dezente Holzmaserung statt einer Farbfläche. */
+.c3-floor {
+  position:absolute;z-index:4;inset:0;
+  clip-path:polygon(25% 77%,75% 77%,100% 100%,0 100%);
+  background:
+    linear-gradient(90deg,transparent 0%,rgba(255,255,255,.09) 24%,transparent 55%,rgba(97,70,43,.08) 80%,transparent),
+    repeating-linear-gradient(0deg,transparent 0 19px,rgba(107,83,57,.10) 20px,transparent 21px 42px),
+    linear-gradient(to bottom,#d8c6ab,#c3a887);
+  box-shadow:inset 0 18px 22px rgba(67,50,33,.12);
+  pointer-events:none;
+}
+.c3-floor-shine {
+  position:absolute;z-index:5;inset:0;
+  clip-path:polygon(25% 77%,75% 77%,100% 100%,0 100%);
+  background:linear-gradient(to bottom,rgba(94,71,44,.12) 76%,transparent 85%,rgba(255,255,255,.12));
+  pointer-events:none;
+}
+/* 그림은 좌우 벽의 좁아지는 부분 안에만 위치하도록 고정. */
+.c3-side-wall .c3-frame {
+  position:absolute!important;top:31%;width:18%!important;max-width:18%!important;
+  margin:0!important;
+}
+.c3-left-wall>.c3-frame {left:4%;transform:perspective(750px) rotateY(18deg) scale(.93)}
+.c3-right-wall>.c3-frame {right:4%;transform:perspective(750px) rotateY(-18deg) scale(.93)}
 .c3-museum button.c3-frame{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;padding:7px;border:6px solid #d1bb90;border-radius:0;background:#f8f6f0!important;color:#4f493e!important;box-shadow:0 0 0 2px #8f7754,0 12px 19px #3a2f2347;cursor:zoom-in;transition:box-shadow .25s,filter .25s}
 .c3-museum button.c3-frame:hover,.c3-museum button.c3-frame:focus-visible{background:#f8f6f0!important;border-color:#d1bb90!important;color:#4f493e!important;box-shadow:0 0 0 2px #8f7754,0 19px 28px #3a2f2361;filter:brightness(1.03)}
 .c3-frame:focus-visible{outline:2px solid #244c3c;outline-offset:7px}
 .c3-mat{display:flex;align-items:center;justify-content:center;width:100%;min-height:100px;padding:7px;background:#fffefa;box-shadow:inset 0 0 0 1px #e8dfd0}
 .c3-mat img{display:block;width:100%;height:auto;max-height:215px;object-fit:contain;aspect-ratio:auto}
 .c3-plaque{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);white-space:nowrap;letter-spacing:.7px;background:#efe9dc;border:1px solid #cabc9b;padding:4px 10px;font:10px Arial,sans-serif;color:#70644e}
-.c3-side-wall .c3-frame{max-width:79%;width:79%;margin-top:-9%}
 .c3-side-wall .c3-mat{min-height:70px;padding:5px}
 .c3-side-wall .c3-mat img{max-height:160px}
 .c3-instruction{text-align:center;color:#81796b;font:12px/1.7 Arial,sans-serif;margin:19px 0 11px}
