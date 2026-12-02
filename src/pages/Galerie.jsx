@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-// Die Bilder bleiben im bestehenden Ordner public/gallery/adilia/.
+// Die Originaldateien bleiben unverändert unter public/gallery/adilia/.
 const BASE = import.meta.env.BASE_URL;
-const artFiles = [
+const files = [
   "adilia1.webp", "Adilia_2.webp", "Adilia_3.webp", "Adilia_4.webp",
   "Adilia_5.webp", "Adilia_6.webp", "Adilia_7.webp", "Adilia_8.webp",
   "Adilia_9.webp", "Adilia_10-2.webp", "Adilia_13-2.webp", "Adilia_14.webp",
@@ -11,129 +11,108 @@ const artFiles = [
   "Adilia_23.webp", "Adilia_24.webp", "Adilia25-2.webp", "Adilia_26-2.webp",
 ];
 
-const artworks = artFiles.map((file, index) => ({
-  id: index + 1,
-  file,
-  url: `${BASE}gallery/adilia/${file}`,
-  title: `Adilia · Bild ${String(index + 1).padStart(2, "0")}`,
-}));
-
-const rooms = [
-  { title: "Adilia", sub: "24 Illustrationen", available: true, image: artworks[0].url },
-  { title: "Ein Kind des Windes", sub: "Demnächst", available: false },
-  { title: "Knödel Prinzessin", sub: "Demnächst", available: false },
-  { title: "Wenn ein Stern fällt", sub: "Demnächst", available: false },
+// Kurze, beschreibende Bildtexte – keine Dateinamen und keine erfundenen Werktitel.
+const descriptions = [
+  "Sternschnuppe über einer stillen Landschaft", "Schafe und ein einzelnes dunkles Schaf",
+  "Eine Schäferin bei ihrer Herde", "Begegnung auf einem Blumenweg",
+  "Eine Herde am Waldrand", "Ein Schaf im Regen",
+  "Schafe springen über einen Zaun", "Ein Schaf hält einen leuchtenden Stern",
+  "Ein dunkler Wald", "Fuchs, Huhn und Küken",
+  "Tiere unter einem Baum mit geschwungenen Ästen", "Fuchs und Schaf auf einem Hügel",
+  "Ein Fuchs und ein Schaf begegnen sich", "Vögel und Kreise am Himmel",
+  "Unterwegs mit einem gelben Fahrzeug", "Ein Blick auf einen grünen Wald",
+  "Füchse zwischen Bäumen", "Fuchs und Schaf im Wald",
+  "Zwei Freunde am Waldrand", "Ein Schaf im Sternenwald",
+  "Fuchs und Schaf neben einem Baum", "Fuchs und Schaf auf dem Waldweg",
+  "Eine Begegnung in Grautönen", "Schafe vor einem Haus und unter einem Baum",
 ];
 
+const art = files.map((file, index) => ({
+  id: index + 1,
+  src: `${BASE}gallery/adilia/${file}`,
+  label: `Werk ${String(index + 1).padStart(2, "0")}`,
+  description: descriptions[index],
+}));
+
+const roomCards = [
+  { title: "Adilia", sub: "24 Illustrationen", available: true, image: art[0].src },
+  { title: "Ein Kind des Windes", sub: "In Vorbereitung" },
+  { title: "Knödel Prinzessin", sub: "In Vorbereitung" },
+  { title: "Wenn ein Stern fällt", sub: "In Vorbereitung" },
+];
+
+const SECTIONS = Math.ceil(art.length / 4);
+
 export default function Galerie() {
-  const [room, setRoom] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const [section, setSection] = useState(0);
+  const [mobileIndex, setMobileIndex] = useState(0);
   const [active, setActive] = useState(null);
   const [zoom, setZoom] = useState(1);
-  const touchStartX = useRef(null);
-  const previousFocus = useRef(null);
+  const touchX = useRef(null);
+  const focusBefore = useRef(null);
+
+  const group = art.slice(section * 4, section * 4 + 4);
 
   function openArt(index) {
-    previousFocus.current = document.activeElement;
+    focusBefore.current = document.activeElement;
     setActive(index);
     setZoom(1);
   }
   function closeArt() {
     setActive(null);
     setZoom(1);
-    requestAnimationFrame(() => previousFocus.current?.focus?.());
+    requestAnimationFrame(() => focusBefore.current?.focus?.());
   }
-  function move(delta) {
-    setActive((current) => current == null ? null : (current + delta + artworks.length) % artworks.length);
+  function moveLightbox(delta) {
+    setActive((current) => current == null ? null : (current + delta + art.length) % art.length);
     setZoom(1);
+  }
+  function changeSection(delta) {
+    setSection((old) => Math.min(SECTIONS - 1, Math.max(0, old + delta)));
+  }
+  function changeMobile(delta) {
+    setMobileIndex((old) => Math.min(art.length - 1, Math.max(0, old + delta)));
   }
 
   useEffect(() => {
     if (active == null) return;
-    const oldOverflow = document.body.style.overflow;
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (event) => {
-      if (event.key === "Escape") closeArt();
-      if (event.key === "ArrowLeft") move(-1);
-      if (event.key === "ArrowRight") move(1);
-    };
+    function onKey(e) {
+      if (e.key === "Escape") closeArt();
+      if (e.key === "ArrowLeft") moveLightbox(-1);
+      if (e.key === "ArrowRight") moveLightbox(1);
+    }
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = oldOverflow;
+      document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
     };
   }, [active]);
 
-  return (
-    <main className="cg-museum">
-      <style>{styles}</style>
-      <div className="cg-shell">
-        <p className="cg-eyebrow">CLARA KANG · VIRTUELLE KUNSTGALERIE</p>
-        <h1 className="cg-page-title">Bilderwelten</h1>
-        {!room ? (
-          <>
-            <p className="cg-lead">Vier Bücher, vier Bilderwelten. Entdecken Sie die Illustrationen meiner Geschichten in eigenen virtuellen Ausstellungsräumen.</p>
-            <div className="cg-room-grid">
-              {rooms.map((r, i) => (
-                <article className={`cg-room ${!r.available ? "cg-upcoming" : ""}`} key={r.title}>
-                  <div className="cg-room-media">
-                    {r.image ? <img src={r.image} alt="Illustration aus Adilia" loading="lazy"/> : <span aria-hidden="true">✦</span>}
-                  </div>
-                  <div className="cg-room-copy">
-                    <span className="cg-number">RAUM {String(i + 1).padStart(2, "0")}</span>
-                    <h2>{r.title}</h2>
-                    <p>{r.sub}</p>
-                    {r.available
-                      ? <button type="button" className="cg-enter" onClick={() => { setRoom(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Ausstellung betreten <span aria-hidden="true">→</span></button>
-                      : <span className="cg-coming">In Vorbereitung</span>}
-                  </div>
-                </article>
-              ))}
+                <div className="c3-navigation c3-mobile-nav">
+                <button type="button" onClick={() => changeMobile(-1)} disabled={mobileIndex===0}>← Zurück</button>
+                <span>{mobileIndex + 1} / {art.length}</span>
+                <button type="button" onClick={() => changeMobile(1)} disabled={mobileIndex===art.length-1}>Weiter →</button>
+              </div>
             </div>
-          </>
-        ) : (
-          <>
-            <button type="button" className="cg-back" onClick={() => { setRoom(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}>← Alle Ausstellungsräume</button>
-            <div className="cg-room-head">
 
-<div><p className="cg-eyebrow">RAUM 01 · ILLUSTRATIONEN</p><h2>Adilia</h2></div>
-              <span>{artworks.length} Werke</span>
-            </div>
-            <p className="cg-lead">Eine Bilderreise durch die Welt von Adilia. Wählen Sie ein Werk, um es in Ruhe und in voller Größe zu betrachten.</p>
-            <div className="cg-gallery-entrance" aria-hidden="true">
-              <span className="cg-gallery-entrance-line" />
-              <span>AUSSTELLUNG · ADILIA</span>
-              <span className="cg-gallery-entrance-line" />
-            </div>
-            <div className="cg-wall" aria-label="Ausstellung Adilia">
-              {artworks.map((work, index) => (
-                <figure className="cg-piece" key={work.file}>
-                  <button type="button" className="cg-frame" onClick={() => openArt(index)} aria-label={`${work.title} vergrößern`}>
-                    <img src={work.url} alt={`${work.title} aus dem Bilderbuch Adilia`} loading={index < 2 ? "eager" : "lazy"} decoding="async" />
-                    <span className="cg-zoom-hint">Vergrößern ↗</span>
-                  </button>
-                  <figcaption><span>{work.title}</span><span>{String(index + 1).padStart(2, "0")} / {artworks.length}</span></figcaption>
-                </figure>
-              ))}
-            </div>
-            <div className="cg-gallery-end" aria-hidden="true">✦</div>
-            <div className="cg-footer-link"><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
+            <div className="c3-end"><span aria-hidden="true">✦</span><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
           </>
         )}
       </div>
       {active != null && (
-        <div className="cg-lightbox" role="dialog" aria-modal="true" aria-label={`Bildansicht ${active + 1} von ${artworks.length}`} onClick={closeArt}>
-          <div className="cg-lightbox-top" onClick={(e) => e.stopPropagation()}>
-            <span>ADILIA <span className="cg-lightbox-count">{active + 1} / {artworks.length}</span></span>
-            <button type="button" onClick={closeArt} aria-label="Bildansicht schließen">Schließen ✕</button>
+        <div className="c3-lightbox" role="dialog" aria-modal="true" aria-label={`Bildansicht ${active+1} von ${art.length}`} onClick={closeArt}>
+          <div className="c3-lightbox-header" onClick={(e)=>e.stopPropagation()}><span>ADILIA · {active+1} / {art.length}</span><button type="button" onClick={closeArt}>Schließen ✕</button></div>
+          <div className="c3-lightbox-stage" onClick={(e)=>e.stopPropagation()} onTouchStart={(e)=>{touchX.current=e.changedTouches[0].screenX;}} onTouchEnd={(e)=>{if(touchX.current==null || zoom!==1)return;const d=e.changedTouches[0].screenX-touchX.current;if(Math.abs(d)>55)moveLightbox(d<0?1:-1);touchX.current=null;}}>
+            <button type="button" aria-label="Vorheriges Bild" className="c3-arrow" onClick={()=>moveLightbox(-1)}>‹</button>
+            <div className="c3-lightbox-image"><img src={art[active].src} alt={art[active].description} style={{transform:`scale(${zoom})`}} draggable="false" /></div>
+            <button type="button" aria-label="Nächstes Bild" className="c3-arrow" onClick={()=>moveLightbox(1)}>›</button>
           </div>
-          <div className="cg-lightbox-stage" onClick={(e) => e.stopPropagation()} onTouchStart={(e) => { touchStartX.current = e.changedTouches[0].screenX; }} onTouchEnd={(e) => { if (touchStartX.current == null || zoom !== 1) return; const dx = e.changedTouches[0].screenX - touchStartX.current; if (Math.abs(dx) > 55) move(dx < 0 ? 1 : -1); touchStartX.current = null; }}>
-            <button type="button" className="cg-arrow" aria-label="Vorheriges Bild" onClick={() => move(-1)}>‹</button>
-            <div className="cg-lightbox-image"><img src={artworks[active].url} alt={artworks[active].title} style={{ transform: `scale(${zoom})` }} draggable="false" /></div>
-            <button type="button" className="cg-arrow" aria-label="Nächstes Bild" onClick={() => move(1)}>›</button>
-          </div>
-          <div className="cg-lightbox-bottom" onClick={(e) => e.stopPropagation()}>
-            <span>{artworks[active].title}</span>
-            <div className="cg-controls"><button type="button" aria-label="Verkleinern" disabled={zoom <= 1} onClick={() => setZoom(z => Math.max(1, +(z - .5).toFixed(1)))}>−</button><span>{Math.round(zoom * 100)}%</span><button type="button" aria-label="Vergrößern" disabled={zoom >= 3} onClick={() => setZoom(z => Math.min(3, +(z + .5).toFixed(1)))}>+</button></div>
+          <div className="c3-lightbox-footer" onClick={(e)=>e.stopPropagation()}>
+            <span>{art[active].label}</span>
+            <div className="c3-zoom"><button type="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,+(z-.5).toFixed(1)))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,+(z+.5).toFixed(1)))}>+</button></div>
           </div>
         </div>
       )}
@@ -142,58 +121,88 @@ export default function Galerie() {
 }
 
 const styles = `
-.cg-museum{background:#f6f3eb;color:#294a3d;min-height:74vh;font-family:Georgia,serif;padding:35px 0 90px}
-.cg-museum *{box-sizing:border-box}
-.cg-shell{max-width:1280px;margin:auto;padding:0 9%}
-.cg-eyebrow,.cg-number{font:11px/1.7 Arial,sans-serif;letter-spacing:2.6px;color:#877e6c}
-.cg-eyebrow{margin:0 0 10px}.cg-page-title{font-size:clamp(29px,4vw,43px);font-weight:400;margin:0 0 18px;letter-spacing:-.4px}
-.cg-lead{font:15px/1.95 Arial,sans-serif;color:#67685f;max-width:760px;margin:0 0 36px}
-.cg-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:28px}
-.cg-room{background:#ebe9df;min-width:0;border:1px solid #ded9cc;box-shadow:0 11px 26px rgba(49,45,33,.055)}
-.cg-room-media{height:245px;background:#dce1d7;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cg-room-media img{width:100%;height:100%;object-fit:cover}.cg-room-media span{font-size:55px;color:#a8b5a5}
-.cg-room-copy{padding:25px 26px 30px}.cg-room-copy h2{font-size:clamp(22px,2.4vw,29px);font-weight:400;margin:7px 0 8px;line-height:1.35}.cg-room-copy p{font:14px Arial,sans-serif;color:#777;margin:0 0 22px}
-.cg-enter,.cg-back{border:0;background:transparent;color:#294a3d;cursor:pointer;font:14px Arial,sans-serif;padding:7px 0;text-decoration:underline;text-underline-offset:5px}
-.cg-enter span{margin-left:7px}.cg-coming{font:13px Arial,sans-serif;color:#827d72}.cg-upcoming{opacity:.72}
-.cg-enter:hover,.cg-back:hover{color:#426d59;background:transparent!important}
-.cg-back{margin-bottom:30px}.cg-room-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:16px}.cg-room-head h2{font-size:clamp(30px,5vw,47px);font-weight:400;margin:0}.cg-room-head>span{font:13px Arial,sans-serif;color:#777;white-space:nowrap}
-/* Ein ruhiger Museumseingang mit feiner Messinglinie */
-.cg-gallery-entrance{display:flex;align-items:center;justify-content:center;gap:22px;padding:20px 10px 24px;color:#817457;font:11px/1.5 Arial,sans-serif;letter-spacing:2.4px}
-.cg-gallery-entrance-line{height:1px;width:min(17vw,120px);background:#b3a78a}
-/* Museumswand: warmer Putz, weiches Oberlicht, Sockelleiste und Parkettkante */
-.cg-wall{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:65px 48px;padding:62px 52px 83px;background:linear-gradient(to bottom,rgba(255,255,255,.38),transparent 25%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 2px,transparent 2px,transparent 7px),#e6e3d8;border-top:7px solid #f4f0e5;border-bottom:18px solid #c0b49a;box-shadow:inset 0 12px 25px rgba(66,59,45,.035),0 12px 0 #e8dfce,0 22px 0 #d9cdb6}
-.cg-piece{margin:0;min-width:0;position:relative;padding:0 2px}
-/* Sanfter Schein über jedem Rahmen statt künstlicher harter Spotlight-Kreise */
-.cg-piece:before{content:"";position:absolute;z-index:0;pointer-events:none;left:-18%;right:-18%;top:-37px;height:340px;background:radial-gradient(ellipse at 50% 1%,rgba(255,253,237,.78),rgba(255,253,237,.12) 48%,transparent 73%)}
-/* Holzrahmen + Passepartout: Querformat bleibt erhalten */
-.cg-museum button.cg-frame{isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;width:100%;min-height:220px;padding:16px;border:10px solid #efe9d9;border-radius:0;background:#f8f6ef!important;box-shadow:0 0 0 2px #a28b62,0 0 0 5px #d4c3a1,0 16px 27px rgba(49,43,32,.21),0 4px 7px rgba(49,43,32,.13);cursor:zoom-in;transition:box-shadow .25s ease,transform .25s ease}
-.cg-museum button.cg-frame:hover,.cg-museum button.cg-frame:focus-visible{background:#f8f6ef!important;border-color:#efe9d9!important;box-shadow:0 0 0 2px #a28b62,0 0 0 5px #d4c3a1,0 19px 34px rgba(49,43,32,.25),0 4px 8px rgba(49,43,32,.12);transform:translateY(-3px);color:#294a3d!important}
-.cg-museum button.cg-frame:focus-visible{outline:2px solid #294a3d;outline-offset:10px}
-.cg-frame img{display:block;width:100%;height:auto;max-height:380px;object-fit:contain;aspect-ratio:auto;box-shadow:0 0 0 1px rgba(80,68,49,.09)}
-.cg-zoom-hint{position:absolute;right:15px;bottom:13px;background:#294a3de8;color:#fff;padding:7px 10px;font:12px Arial,sans-serif;opacity:0;transition:opacity .2s}
-.cg-frame:hover .cg-zoom-hint,.cg-frame:focus-visible .cg-zoom-hint{opacity:1}
-/* Messingfarbene Museumsbeschriftung unter jedem Bild */
-.cg-piece figcaption{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:21px auto 0;padding:12px 15px;max-width:92%;background:#f6f3e9;border-left:3px solid #a68c5c;box-shadow:0 2px 6px rgba(45,40,30,.09);color:#5d5a50;font:12px/1.55 Arial,sans-serif}
-.cg-piece figcaption span:last-child{white-space:nowrap;color:#90846d;font-size:11px}
-.cg-gallery-end{text-align:center;color:#b29c70;font-size:26px;padding:44px 0 2px}
-.cg-footer-link{text-align:center;padding:12px 0 5px}.cg-footer-link p{font:14px Arial,sans-serif;color:#666}.cg-footer-link a{color:#294a3d;text-underline-offset:4px}
-/* Die bestehende Vergrößerung und Navigation bleiben unverändert */
-.cg-lightbox{position:fixed;z-index:9999;inset:0;background:rgba(17,26,22,.97);color:#fff;display:flex;flex-direction:column;font-family:Arial,sans-serif}
-.cg-lightbox-top,.cg-lightbox-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px clamp(15px,3vw,35px);min-height:64px}
-.cg-lightbox-top{border-bottom:1px solid #ffffff22}.cg-lightbox-top>span{font-size:13px;letter-spacing:1.5px}.cg-lightbox-count{color:#bbc9bf;margin-left:12px}
-.cg-lightbox button{background:transparent!important;color:#fff!important;border:1px solid #ffffff55;cursor:pointer;padding:9px 13px}.cg-lightbox button:disabled{opacity:.35;cursor:not-allowed}
-.cg-lightbox-stage{flex:1;min-height:0;display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:0}.cg-arrow{border:0!important;font-size:45px;align-self:stretch}
-.cg-lightbox-image{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-y}.cg-lightbox-image img{display:block;max-width:100%;max-height:calc(100dvh - 155px);width:auto;height:auto;object-fit:contain;transition:transform .15s ease}
-.cg-lightbox-bottom{border-top:1px solid #ffffff22;font-size:13px}.cg-controls{display:flex;align-items:center;gap:10px}.cg-controls span{font-size:12px;min-width:40px;text-align:center}
-@media(max-width:750px){
- .cg-shell{padding:0 6%}.cg-room-grid{grid-template-columns:minmax(0,1fr);gap:20px}.cg-room-media{height:210px}
- .cg-gallery-entrance{gap:9px;letter-spacing:1.5px;font-size:10px}.cg-gallery-entrance-line{width:12vw}
- .cg-wall{grid-template-columns:minmax(0,1fr);gap:42px;padding:38px 23px 57px;border-bottom-width:13px}
- .cg-piece:before{left:-10%;right:-10%}.cg-museum button.cg-frame{min-height:unset;padding:11px;border-width:7px}
- .cg-frame img{max-height:unset}.cg-piece figcaption{font-size:12px;max-width:97%;margin-top:19px;padding:9px 11px}
- .cg-lightbox-stage{grid-template-columns:43px minmax(0,1fr) 43px}.cg-arrow{font-size:32px;padding:0!important}
- .cg-lightbox-top,.cg-lightbox-bottom{min-height:58px}.cg-lightbox-image img{max-height:calc(100dvh - 145px)}
+.c3-museum {background:#f7f5ef;color:#294a3d;min-height:75vh;padding:35px 0 90px;font-family:Georgia,serif}
+.c3-museum * {box-sizing:border-box}
+.c3-shell {max-width:1320px;margin:0 auto;padding:0 6%}
+.c3-eyebrow {font:11px/1.6 Arial,sans-serif;letter-spacing:2.2px;color:#877963;margin:0 0 9px}
+.c3-museum h1 {font-size:clamp(30px,4vw,46px);font-weight:400;margin:0 0 18px}
+.c3-lead {font:15px/1.85 Arial,sans-serif;max-width:790px;color:#666a60;margin:0 0 28px}
+.c3-room-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:30px}
+.c3-room-tile {min-width:0;background:#f0ede4;border:1px solid #dfd9c9;overflow:hidden}
+.c3-tile-cover {height:225px;background:#dfe3d9;display:grid;place-items:center;overflow:hidden;color:#a6a996;font-size:52px}
+.c3-tile-cover img {height:100%;width:100%;object-fit:cover}
+.c3-tile-copy {padding:24px}
+.c3-tile-copy h2 {font-size:27px;font-weight:400;margin:0 0 6px}
+.c3-tile-copy>p:not(.c3-eyebrow){font:14px Arial,sans-serif;color:#72756e}
+.c3-unavailable{opacity:.64}
+.c3-link {border:0!important;background:transparent!important;color:#294a3d!important;padding:8px 0!important;font:14px Arial,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.c3-link:hover{color:#527a63!important}
+.c3-soon {font:13px Arial,sans-serif;color:#74746c}
+.c3-back {margin-bottom:20px}
+.c3-heading {display:flex;align-items:end;justify-content:space-between;margin-bottom:12px;gap:12px}
+.c3-heading h2{font-size:clamp(32px,5vw,50px);font-weight:400;margin:0}
+.c3-heading>span{font:13px Arial,sans-serif;color:#888079;white-space:nowrap}
+.c3-desktop-room{margin-top:20px}
+.c3-room-label{text-align:center;background:#e9e4d7;color:#87775b;border:1px solid #d5cfbf;border-bottom:0;font:11px/1.6 Arial,sans-serif;letter-spacing:2.3px;padding:13px}
+.c3-sparkle{padding:0 18px;color:#a88f60}
+/* Ein begehbar wirkender Raum mit Perspektive und Seitenwänden. */
+.c3-perspective-stage{isolation:isolate;position:relative;width:100%;height:clamp(410px,48vw,625px);overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fbf8ee 0,#e9e4d6 65%,#cec8b6 100%);perspective:1050px;perspective-origin:50% 40%;border:1px solid #d2c8b4;box-shadow:0 14px 35px #493b251c}
+.c3-ceiling{position:absolute;z-index:1;left:0;right:0;top:0;height:19%;background:linear-gradient(180deg,#f9f6ec,#e9e3d3);clip-path:polygon(0 0,100% 0,74% 100%,26% 100%)}
+.c3-back-wall{position:absolute;z-index:2;inset:10% 25% 22%;background:linear-gradient(105deg,#ede9dd,#fffdf5 46%,#eee9dd);border:1px solid #e6decb;box-shadow:inset 0 0 40px #d4c9ae52;display:flex;align-items:center;justify-content:center}
+.c3-back-art{width:93%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;align-items:center}
+.c3-side-wall{position:absolute;z-index:3;top:0;bottom:19%;width:31%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#d9d3c3,#eee9dc);box-shadow:inset 0 0 24px #a0968150}
+.c3-left-wall{left:0;clip-path:polygon(0 0,100% 13%,100% 85%,0 100%);background:linear-gradient(90deg,#d3cbbb,#eee9db)}
+.c3-right-wall{right:0;clip-path:polygon(0 13%,100% 0,100% 100%,0 85%);background:linear-gradient(90deg,#eee9db,#d3cbbb)}
+.c3-left-wall>.c3-frame{transform:perspective(750px) rotateY(26deg) scale(.87)}
+.c3-right-wall>.c3-frame{transform:perspective(750px) rotateY(-26deg) scale(.87)}
+.c3-floor{position:absolute;z-index:4;bottom:0;left:0;right:0;height:25%;background:repeating-linear-gradient(90deg,transparent 0,transparent 10%,#ffffff22 10.1%,transparent 10.5%),linear-gradient(180deg,#c8bba4,#aa9478);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);pointer-events:none}
+.c3-floor-shine{position:absolute;z-index:4;bottom:0;left:0;right:0;height:11%;background:linear-gradient(180deg,transparent,#ffffff21);pointer-events:none}
+.c3-museum button.c3-frame{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;padding:7px;border:6px solid #d1bb90;border-radius:0;background:#f8f6f0!important;color:#4f493e!important;box-shadow:0 0 0 2px #8f7754,0 12px 19px #3a2f2347;cursor:zoom-in;transition:box-shadow .25s,filter .25s}
+.c3-museum button.c3-frame:hover,.c3-museum button.c3-frame:focus-visible{background:#f8f6f0!important;border-color:#d1bb90!important;color:#4f493e!important;box-shadow:0 0 0 2px #8f7754,0 19px 28px #3a2f2361;filter:brightness(1.03)}
+.c3-frame:focus-visible{outline:2px solid #244c3c;outline-offset:7px}
+.c3-mat{display:flex;align-items:center;justify-content:center;width:100%;min-height:100px;padding:7px;background:#fffefa;box-shadow:inset 0 0 0 1px #e8dfd0}
+.c3-mat img{display:block;width:100%;height:auto;max-height:215px;object-fit:contain;aspect-ratio:auto}
+.c3-plaque{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);white-space:nowrap;letter-spacing:.7px;background:#efe9dc;border:1px solid #cabc9b;padding:4px 10px;font:10px Arial,sans-serif;color:#70644e}
+.c3-side-wall .c3-frame{max-width:79%;width:79%;margin-top:-9%}
+.c3-side-wall .c3-mat{min-height:70px;padding:5px}
+.c3-side-wall .c3-mat img{max-height:160px}
+.c3-instruction{text-align:center;color:#81796b;font:12px/1.7 Arial,sans-serif;margin:19px 0 11px}
+.c3-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:750px;margin:20px auto 0}
+.c3-navigation button{border:1px solid #aeb9aa!important;border-radius:0;background:#fdfbf4!important;color:#294a3d!important;font:13px/1.4 Arial,sans-serif;padding:12px 15px;cursor:pointer}
+.c3-navigation button:hover{background:#e8eee6!important}
+.c3-navigation button:disabled{opacity:.35;cursor:not-allowed}
+.c3-navigation span{font:11px Arial,sans-serif;letter-spacing:1.6px;color:#7a7569;text-align:center}
+.c3-mobile-room{display:none}
+.c3-end{text-align:center;margin:48px auto 0;color:#6b6b61}
+.c3-end>span{color:#b4a07c;font-size:28px}
+.c3-end p{font:14px Arial,sans-serif}
+.c3-end a{font:14px Arial,sans-serif;color:#294a3d}
+.c3-lightbox{position:fixed;z-index:9999;inset:0;background:#101b17f8;color:#fff;display:flex;flex-direction:column;font-family:Arial,sans-serif}
+.c3-lightbox-header,.c3-lightbox-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px clamp(12px,3vw,34px);min-height:62px}
+.c3-lightbox-header{border-bottom:1px solid #ffffff24;font-size:13px;letter-spacing:1px}
+.c3-lightbox-footer{border-top:1px solid #ffffff24;font-size:13px}
+.c3-lightbox button{background:transparent!important;color:#fff!important;border:1px solid #ffffff44!important;cursor:pointer;padding:9px 13px}
+.c3-lightbox button:disabled{opacity:.35;cursor:not-allowed}
+.c3-lightbox-stage{flex:1;min-height:0;display:grid;grid-template-columns:58px minmax(0,1fr) 58px}
+.c3-arrow{border:0!important;font-size:45px;padding:0!important}
+.c3-lightbox-image{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-y}
+.c3-lightbox-image img{display:block;max-width:100%;max-height:calc(100dvh - 151px);width:auto;height:auto;object-fit:contain;transition:transform .15s}
+.c3-zoom{display:flex;align-items:center;gap:10px}
+.c3-zoom span{min-width:41px;text-align:center}
+@media(max-width:850px){
+ .c3-shell{padding:0 5%}
+ .c3-desktop-room{display:none}
+ .c3-mobile-room{display:block;margin:24px 0 0}
+ .c3-mobile-wall{display:flex;align-items:center;justify-content:center;min-height:320px;padding:44px 25px 67px;border:10px solid #e5dfd1;background:radial-gradient(ellipse at 50% 20%,#fffdf4,#e7e0d0);box-shadow:inset 0 0 24px #9d8b7133,0 13px 0 #c6b79c}
+ .c3-museum .c3-mobile-wall .c3-frame{max-width:650px;width:100%;padding:12px;border-width:9px}
+ .c3-mobile-wall .c3-mat{min-height:120px;padding:10px}
+ .c3-mobile-wall .c3-mat img{max-height:unset}
+ .c3-mobile-description{text-align:center;font:13px/1.7 Arial,sans-serif;color:#706c63;margin:32px 0 10px}
+ .c3-mobile-nav{margin-top:14px}
+ .c3-room-grid{grid-template-columns:1fr}
+ .c3-lightbox-stage{grid-template-columns:42px minmax(0,1fr) 42px}
+ .c3-arrow{font-size:33px}
 }
-@media(max-width:380px){.cg-wall{padding-left:12px;padding-right:12px}.cg-piece figcaption{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.cg-museum button.cg-frame,.cg-frame *,.cg-lightbox-image img{transition:none!important}}
+@media(max-width:450px){.c3-mobile-wall{padding:26px 13px 54px;min-height:260px}.c3-museum .c3-mobile-wall .c3-frame{border-width:7px;padding:7px}.c3-navigation button{padding:10px 9px;font-size:12px}.c3-navigation span{font-size:10px;letter-spacing:.4px}.c3-lightbox-header,.c3-lightbox-footer{min-height:56px}.c3-lightbox-image img{max-height:calc(100dvh - 135px)}}
+@media(prefers-reduced-motion:reduce){.c3-frame,.c3-lightbox-image img{transition:none!important}}
 `;
