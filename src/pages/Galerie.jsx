@@ -1,6 +1,6 @@
               <div><p className="cg-eyebrow">RAUM 01 · ILLUSTRATIONEN</p><h2>Adilia</h2></div>
               <span>{artworks.length} Werke</span>
-           
+            </div>
             <p className="cg-lead">Eine Bilderreise durch die Welt von Adilia. Wählen Sie ein Werk, um es in Ruhe und in voller Größe zu betrachten.</p>
             <div className="cg-gallery-entrance" aria-hidden="true">
               <span className="cg-gallery-entrance-line" />
@@ -36,7 +36,7 @@
           </div>
           <div className="cg-lightbox-bottom" onClick={(e) => e.stopPropagation()}>
             <span>{artworks[active].title}</span>
-            <div className="cg-controls"><button type="button" aria-label="Verkleinern" disabled={zoom <= 1} onClick={() => setZoom(z => Math.max(1, +(z - .5).toFixed(1))}>−</button><span>{Math.round(zoom * 100)}%</span><button type="button" aria-label="Vergrößern" disabled={zoom >= 3} onClick={() => setZoom(z => Math.min(3, +(z + .5).toFixed(1))}>+</button></div>
+            <div className="cg-controls"><button type="button" aria-label="Verkleinern" disabled={zoom <= 1} onClick={() => setZoom(z => Math.max(1, +(z - .5).toFixed(1)))}>−</button><span>{Math.round(zoom * 100)}%</span><button type="button" aria-label="Vergrößern" disabled={zoom >= 3} onClick={() => setZoom(z => Math.min(3, +(z + .5).toFixed(1)))}>+</button></div>
           </div>
         </div>
       )}
