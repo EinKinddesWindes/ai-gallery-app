@@ -94,8 +94,72 @@ export default function Galerie() {
       if (e.key === "Escape") closeArt();
       if (e.key === "ArrowLeft") moveLightbox(-1);
       if (e.key === "ArrowRight") moveLightbox(1);
+      }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [active]);
 
-                    <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
+  const Frame = ({ work, className = "" }) => (
+    <button
+      type="button"
+      className={`c3-frame ${className}`}
+      onClick={() => openArt(work.id - 1)}
+      aria-label={`${work.label}: ${work.description} vergrößern`}
+      title="Bild vergrößern"
+    >
+      <span className="c3-mat"><img src={work.src} alt={work.description} loading={work.id < 5 ? "eager" : "lazy"} decoding="async" /></span>
+      <span className="c3-plaque">{work.label}</span>
+    </button>
+  );
+
+  return (
+    <main className="c3-museum">
+      <style>{styles}</style>
+      <div className="c3-shell">
+        <p className="c3-eyebrow">CLARA KANG · VIRTUELLE GALERIE</p>
+        <h1>Bilderwelten</h1>
+        {!entered ? (
+          <>
+            <p className="c3-lead">Vier Bücher, vier Bilderwelten. Entdecken Sie meine Bilderbuchillustrationen in virtuellen Ausstellungsräumen.</p>
+            <div className="c3-room-grid">
+              {roomCards.map((r, i) => (
+                <article className={`c3-room-tile ${!r.available ? "c3-unavailable" : ""}`} key={r.title}>
+                  <div className="c3-tile-cover">{r.image ? <img src={r.image} alt="Adilia – Illustration" /> : <span aria-hidden="true">✦</span>}</div>
+                  <div className="c3-tile-copy">
+                    <p className="c3-eyebrow">RAUM {String(i + 1).padStart(2, "0")}</p>
+                    <h2>{r.title}</h2><p>{r.sub}</p>
+                    {r.available
+                      ? <button className="c3-link" type="button" onClick={() => {setEntered(true);setSection(0);setMobileIndex(0);window.scrollTo({top:0,behavior:"smooth"});}}>Ausstellung betreten →</button>
+                      : <span className="c3-soon">In Vorbereitung</span>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <button type="button" className="c3-link c3-back" onClick={() => {setEntered(false);window.scrollTo({top:0,behavior:"smooth"});}}>← Alle Ausstellungsräume</button>
+            <div className="c3-heading"><div><p className="c3-eyebrow">RAUM 01 · BILDERBUCHILLUSTRATIONEN</p><h2>Adilia</h2></div><span>24 Werke</span></div>
+            <p className="c3-lead">Erkunden Sie die Bildwelt von Adilia. Wählen Sie ein gerahmtes Bild, um es groß zu betrachten.</p>
+
+            <div className="c3-desktop-room c3-immersive-wrapper">
+              <div className="c3-room-label"><span className="c3-sparkle">✦</span> ADILIA · 3D-AUSSTELLUNG <span className="c3-sparkle">✦</span></div>
+              <iframe
+                ref={museumFrame}
+                className="c3-real3d-iframe"
+                title="Adilia – begehbarer virtueller Ausstellungsraum"
+                srcDoc={museumHtml}
+                loading="lazy"
+              />
+              <p className="c3-instruction">Mit der Maus umsehen · W / A / S / D zum Gehen · Bilder anklicken zum Vergrößern.</p>
+            </div>
+
+            <div className="c3-mobile-room">
+
+              <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
               <div className="c3-mobile-wall"><Frame work={art[mobileIndex]} /></div>
               <p className="c3-mobile-description">{art[mobileIndex].description}</p>
               <div className="c3-navigation c3-mobile-nav">
@@ -119,7 +183,21 @@ export default function Galerie() {
           </div>
           <div className="c3-lightbox-footer" onClick={(e)=>e.stopPropagation()}>
             <span>{art[active].label}</span>
-            <div className="c3-zoom"><button type="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,+(z-.5).toFixed(1)))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,+(z+.5).toFixed(1)))}>+</button></div>
+            <div className="c3-zoom"><button ty
+const artworks = ${pictures};
+const status = document.getElementById('status');
+try {
+ const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+ const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+ renderer.setSize(innerWidth, innerHeight);
+ renderer.outputColorSpace = THREE.SRGBColorSpace;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.65;
+ renderer.shadowMap.enabled = false;
+ document.body.prepend(renderer.domElement);
+ const scene = new THREE.Scene();
+ scene.background = nepe="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,+(z-.5).toFixed(1)))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,+(z+.5).toFixed(1)))}>+</button></div>
           </div>
         </div>
       )}
