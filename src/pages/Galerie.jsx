@@ -85,8 +85,7 @@ export default function Galerie() {
   function changeMobile(delta) {
     setMobileIndex((old) => Math.min(art.length - 1, Math.max(0, old + delta)));
   }
-
-  useEffect(() => {
+useEffect(() => {
     if (active == null) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -94,7 +93,7 @@ export default function Galerie() {
       if (e.key === "Escape") closeArt();
       if (e.key === "ArrowLeft") moveLightbox(-1);
       if (e.key === "ArrowRight") moveLightbox(1);
-      }
+    }
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
@@ -156,9 +155,7 @@ export default function Galerie() {
               />
               <p className="c3-instruction">Mit der Maus umsehen · W / A / S / D zum Gehen · Bilder anklicken zum Vergrößern.</p>
             </div>
-
-            <div className="c3-mobile-room">
-
+ <div className="c3-mobile-room">
               <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
               <div className="c3-mobile-wall"><Frame work={art[mobileIndex]} /></div>
               <p className="c3-mobile-description">{art[mobileIndex].description}</p>
@@ -183,29 +180,13 @@ export default function Galerie() {
           </div>
           <div className="c3-lightbox-footer" onClick={(e)=>e.stopPropagation()}>
             <span>{art[active].label}</span>
-            <div className="c3-zoom"><button ty
-const artworks = ${pictures};
-const status = document.getElementById('status');
-try {
- const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
- const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
- renderer.setSize(innerWidth, innerHeight);
- renderer.outputColorSpace = THREE.SRGBColorSpace;
- renderer.toneMapping = THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure = 1.65;
- renderer.shadowMap.enabled = false;
- document.body.prepend(renderer.domElement);
- const scene = new THREE.Scene();
- scene.background = nepe="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,+(z-.5).toFixed(1)))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,+(z+.5).toFixed(1)))}>+</button></div>
+            <div className="c3-zoom"><button type="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,+(z-.5).toFixed(1)))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,+(z+.5).toFixed(1)))}>+</button></div>
           </div>
         </div>
       )}
     </main>
   );
 }
-
-
 // Echter 3D-Raum mit Three.js (separat im iframe), ohne Änderungen am Build/Package-Lock.
 // Die Desktop-Bühne lädt Three.js als ESM aus einem öffentlichen CDN.
 function createMuseumHTML(works) {
@@ -269,7 +250,7 @@ try {
  for(let i=0;i<12;i++){
    const z=18.5-i*5.7;
    for(const side of [-1,1]){
-          const lightX=side*4.3;
+    const lightX=side*4.3;
     const mount=box(.43,.11,.43,lightX,4.39,z,lampMat);
     const light=new THREE.SpotLight(0xffe6bd,55,11,Math.PI/5,.85,1.1);
     light.position.set(lightX,4.2,z);light.target.position.set(side*6.9,1.87,z);
@@ -467,3 +448,7 @@ const styles = `
 @media(max-width:450px){.c3-mobile-wall{padding:26px 13px 54px;min-height:260px}.c3-museum .c3-mobile-wall .c3-frame{border-width:7px;padding:7px}.c3-navigation button{padding:10px 9px;font-size:12px}.c3-navigation span{font-size:10px;letter-spacing:.4px}.c3-lightbox-header,.c3-lightbox-footer{min-height:56px}.c3-lightbox-image img{max-height:calc(100dvh - 135px)}}
 @media(prefers-reduced-motion:reduce){.c3-frame,.c3-lightbox-image img{transition:none!important}}
 `;
+
+
+
+            
