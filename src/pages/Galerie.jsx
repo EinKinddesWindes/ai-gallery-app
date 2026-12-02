@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 // Die Originaldateien bleiben unverändert unter public/gallery/adilia/.
 const BASE = import.meta.env.BASE_URL;
@@ -51,8 +51,19 @@ export default function Galerie() {
   const [zoom, setZoom] = useState(1);
   const touchX = useRef(null);
   const focusBefore = useRef(null);
+  const museumFrame = useRef(null);
+  const museumHtml = useMemo(() => createMuseumHTML(art), []);
 
-  const group = art.slice(section * 4, section * 4 + 4);
+  useEffect(() => {
+    function onMuseumMessage(event) {
+      if (event.origin !== window.location.origin || event.source !== museumFrame.current?.contentWindow) return;
+      if (event.data?.type !== "adilia-open-art") return;
+      const index = Number(event.data.index);
+      if (Number.isInteger(index) && index >= 0 && index < art.length) openArt(index);
+    }
+    window.addEventListener("message", onMuseumMessage);
+    return () => window.removeEventListener("message", onMuseumMessage);
+  }, []);
 
   function openArt(index) {
     focusBefore.current = document.activeElement;
@@ -83,115 +94,75 @@ export default function Galerie() {
       if (e.key === "Escape") closeArt();
       if (e.key === "ArrowLeft") moveLightbox(-1);
       if (e.key === "ArrowRight") moveLightbox(1);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [active]);
-  
-
-  const Frame = ({ work, className = "" }) => (
-    <button
-      type="button"
-      className={`c3-frame ${className}`}
-      onClick={() => openArt(work.id - 1)}
-      aria-label={`${work.label}: ${work.description} vergrößern`}
-      title="Bild vergrößern"
-    >
-      <span className="c3-mat"><img src={work.src} alt={work.description} loading={work.id < 5 ? "eager" : "lazy"} decoding="async" /></span>
-      <span className="c3-plaque">{work.label}</span>
-    </button>
-  );
-
-  return (
-    <main className="c3-museum">
-      <style>{styles}</style>
-      <div className="c3-shell">
-        <p className="c3-eyebrow">CLARA KANG · VIRTUELLE GALERIE</p>
-        <h1>Bilderwelten</h1>
-        {!entered ? (
-          <>
-            <p className="c3-lead">Vier Bücher, vier Bilderwelten. Entdecken Sie meine Bilderbuchillustrationen in virtuellen Ausstellungsräumen.</p>
-            <div className="c3-room-grid">
-              {roomCards.map((r, i) => (
-                <article className={`c3-room-tile ${!r.available ? "c3-unavailable" : ""}`} key={r.title}>
-                  <div className="c3-tile-cover">{r.image ? <img src={r.image} alt="Adilia – Illustration" /> : <span aria-hidden="true">✦</span>}</div>
-                  <div className="c3-tile-copy">
-                    <p className="c3-eyebrow">RAUM {String(i + 1).padStart(2, "0")}</p>
-                    <h2>{r.title}</h2><p>{r.sub}</p>
-                    {r.available
-                      ? <button className="c3-link" type="button" onClick={() => {setEntered(true);setSection(0);setMobileIndex(0);window.scrollTo({top:0,behavior:"smooth"});}}>Ausstellung betreten →</button>
-                      : <span className="c3-soon">In Vorbereitung</span>}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <button type="button" className="c3-link c3-back" onClick={() => {setEntered(false);window.scrollTo({top:0,behavior:"smooth"});}}>← Alle Ausstellungsräume</button>
-            <div className="c3-heading"><div><p className="c3-eyebrow">RAUM 01 · BILDERBUCHILLUSTRATIONEN</p><h2>Adilia</h2></div><span>24 Werke</span></div>
-            <p className="c3-lead">Erkunden Sie die Bildwelt von Adilia. Wählen Sie ein gerahmtes Bild, um es groß zu betrachten.</p>
-
-            <div className="c3-desktop-room">
-              <div className="c3-room-label"><span className="c3-sparkle">✦</span> AUSSTELLUNG ADILIA <span className="c3-sparkle">✦</span></div>
-              <div className="c3-perspective-stage" aria-label={`Ausstellungsbereich ${section + 1} von ${SECTIONS}`}>
-                <div className="c3-ceiling" aria-hidden="true" />
-                <div className="c3-back-wall">
-                  <div className="c3-back-art">{group[0] && <Frame work={group[0]} />}{group[1] && <Frame work={group[1]} />}</div>
-                </div>
-                <div className="c3-side-wall c3-left-wall">{group[2] && <Frame work={group[2]} />}</div>
-                <div className="c3-side-wall c3-right-wall">{group[3] && <Frame work={group[3]} />}</div>
-                <div className="c3-floor" aria-hidden="true" />
-                <div className="c3-floor-shine" aria-hidden="true" />
-              </div>
-              <p className="c3-instruction">Klicken Sie auf ein Bild, um es zu vergrößern. Wechseln Sie mit den Pfeilen zum nächsten Wandabschnitt.</p>
-              <div className="c3-navigation">
-                <button type="button" onClick={() => changeSection(-1)} disabled={section===0}>← Vorheriger Bereich</button>
-                <span>BEREICH {String(section + 1).padStart(2, "0")} / {String(SECTIONS).padStart(2, "0")}</span>
-                <button type="button" onClick={() => changeSection(1)} disabled={section===SECTIONS-1}>Nächster Bereich →</button>
-              </div>
-            </div>
-
-            <div className="c3-mobile-room">
-              <p className="c3-eyebrow">AUSSTELLUNG ADILIA · {mobileIndex + 1} / {art.length}</p>
-              <div className="c3-mobile-wall"><Frame work={art[mobileIndex]} /></div>
-              <p className="c3-mobile-description">{art[mobileIndex].description}</p>
-              <div className="c3-navigation c3-mobile-nav">
-                <button type="button" onClick={() => changeMobile(-1)} disabled={mobileIndex===0}>← Zurück</button>
-                <span>{mobileIndex + 1} / {art.length}</span>
-                <button type="button" onClick={() => changeMobile(1)} disabled={mobileIndex===art.length-1}>Weiter →</button>
-              </div>
-            </div>
-
-            <div className="c3-end"><span aria-hidden="true">✦</span><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
-          </>
-        )}
-      </div>
-      {active != null && (
-        <div className="c3-lightbox" role="dialog" aria-modal="true" aria-label={`Bildansicht ${active+1} von ${art.length}`} onClick={closeArt}>
-          <div className="c3-lightbox-header" onClick={(e)=>e.stopPropagation()}><span>ADILIA · {active+1} / {art.length}</span><button type="button" onClick={closeArt}>Schließen ✕</button></div>
-          <div className="c3-lightbox-stage" onClick={(e)=>e.stopPropagation()} onTouchStart={(e)=>{touchX.current=e.changedTouches[0].screenX;}} onTouchEnd={(e)=>{if(touchX.current==null || zoom!==1)return;const d=e.changedTouches[0].screenX-touchX.current;if(Math.abs(d)>55)moveLightbox(d<0?1:-1);touchX.current=null;}}>
-            <button type="button" aria-label="Vorheriges Bild" className="c3-arrow" onClick={()=>moveLightbox(-1)}>‹</button>
-            <div className="c3-lightbox-image"><img src={art[active].src} alt={art[active].description} style={{transform:`scale(${zoom})`}} draggable="false" /></div>
-            <button type="button" aria-label="Nächstes Bild" className="c3-arrow" onClick={()=>moveLightbox(1)}>›</button>
-          </div>
-          <div className="c3-lightbox-footer" onClick={(e)=>e.stopPropagation()}>
-            <span>{art[active].label}</span>
-            <div className="c3-zoom"><button type="button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,+(z-.5).toFixed(1)))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,+(z+.5).toFixed(1)))}>+</button></div>
-          </div>
-        </div>
-      )}
-    </main>
-  );
+          const lightX=side*4.3;
+    const mount=box(.43,.11,.43,lightX,4.39,z,lampMat);
+    const light=new THREE.SpotLight(0xffe6bd,55,11,Math.PI/5,.85,1.1);
+    light.position.set(lightX,4.2,z);light.target.position.set(side*6.9,1.87,z);
+    scene.add(light,light.target);
+   }
+ }
+ const artTargets=[];
+ const loader=new THREE.TextureLoader();
+ const darkFrame=mat(0x705632,.42),mount=mat(0xfffcf4);
+ const plaqueCanvas=document.createElement('canvas');
+ function addArtwork(work,i){
+   const side=i%2===0?-1:1, row=Math.floor(i/2), z=17-row*5.7;
+   const g=new THREE.Group(); g.position.set(side*6.82,2.16,z);g.rotation.y=side===-1?Math.PI/2:-Math.PI/2;scene.add(g);
+   const w=3.12,h=1.77;
+   const back=new THREE.Mesh(new THREE.BoxGeometry(w+.22,h+.22,.10),darkFrame);g.add(back);
+   const border=new THREE.Mesh(new THREE.BoxGeometry(w+.08,h+.08,.025),brass);border.position.z=.071;g.add(border);
+   const matting=new THREE.Mesh(new THREE.PlaneGeometry(w-.04,h-.04),mount);matting.position.z=.09;g.add(matting);
+   const canvas=new THREE.Mesh(new THREE.PlaneGeometry(w-.25,h-.22),new THREE.MeshBasicMaterial({color:0xffffff}));canvas.position.z=.105;g.add(canvas);
+   canvas.userData.index=i;artTargets.push(canvas);
+   loader.load(work.src,texture=>{
+     texture.colorSpace=THREE.SRGBColorSpace;
+     const imgW=texture.image.naturalWidth||texture.image.width||1;
+     const imgH=texture.image.naturalHeight||texture.image.height||1;
+     const ratio=imgW/imgH; const maxW=w-.25,maxH=h-.22;
+     const imgWidth=Math.min(maxW,maxH*ratio),imgHeight=imgWidth/ratio;
+     canvas.geometry.dispose();canvas.geometry=new THREE.PlaneGeometry(imgWidth,imgHeight);
+     canvas.material.dispose();canvas.material=new THREE.MeshBasicMaterial({map:texture});
+   },undefined,()=>{});
+   // A proper museum label below every work.
+   const labelC=document.createElement('canvas');labelC.width=256;labelC.height=64;
+   const lc=labelC.getContext('2d');lc.fillStyle='#faf8f2';lc.fillRect(0,0,256,64);
+   lc.fillStyle='#645743';lc.font='22px Arial';lc.textAlign='center';lc.fillText('WERK '+String(i+1).padStart(2,'0'),128,41);
+   const lt=new THREE.CanvasTexture(labelC);lt.colorSpace=THREE.SRGBColorSpace;
+   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.76,.19),new THREE.MeshBasicMaterial({map:lt}));plaque.position.set(0,-1.16,.11);g.add(plaque);
+ }
+ artworks.forEach(addArtwork);
+ // Nameplate at the far end of the hall.
+ const titleC=document.createElement('canvas');titleC.width=1024;titleC.height=256;
+ const tc=titleC.getContext('2d');tc.fillStyle='#ece7dd';tc.fillRect(0,0,1024,256);tc.fillStyle='#375646';tc.textAlign='center';tc.font='86px Georgia';tc.fillText('ADILIA',512,116);tc.font='30px Arial';tc.fillText('EINE BILDERWELT VON CLARA KANG',512,185);
+ const titleTex=new THREE.CanvasTexture(titleC);titleTex.colorSpace=THREE.SRGBColorSpace;
+ const titleMesh=new THREE.Mesh(new THREE.PlaneGeometry(7.5,1.9),new THREE.MeshBasicMaterial({map:titleTex}));titleMesh.position.set(0,2.2,-49.26);scene.add(titleMesh);
+ const keys=new Set();let dragging=false,moved=false,downX=0,downY=0,lastX=0,lastY=0;
+ renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=false;downX=lastX=e.clientX;downY=lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>7)moved=true;yaw-=dx*.0038;pitch=Math.max(-.55,Math.min(.55,pitch-dy*.0038));orient();lastX=e.clientX;lastY=e.clientY;});
+ const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+ renderer.domElement.addEventListener('pointerup',e=>{dragging=false;if(moved)return;const rect=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-rect.left)/rect.width*2-1;mouse.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(artTargets)[0];if(hit)parent.postMessage({type:'adilia-open-art',index:hit.object.userData.index},'*');});
+ window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)){e.preventDefault();keys.add(key);}});
+ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+ window.addEventListener('blur',()=>keys.clear());
+ let tapDirection=null;
+ document.querySelectorAll('#move button').forEach(button=>{
+  button.addEventListener('pointerdown',e=>{e.preventDefault();tapDirection=button.dataset.move;button.setPointerCapture(e.pointerId);});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,()=>tapDirection=null);
+ });
+ function travel(forward,strafe){const speed=.13;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*strafe)*speed;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*speed;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-4.6,4.6);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-46.5,21);}
+ let last=0;
+ function animate(ms){requestAnimationFrame(animate);const dt=Math.min((ms-last)/16.67,2);last=ms;const f=(keys.has('w')||keys.has('arrowup')||tapDirection==='forward'?1:0)-(keys.has('s')||keys.has('arrowdown')||tapDirection==='back'?1:0);const st=(keys.has('d')||tapDirection==='right'?1:0)-(keys.has('a')||tapDirection==='left'?1:0);if(f||st)travel(f*dt,st*dt);if(keys.has('arrowleft'))yaw+=.025*dt;if(keys.has('arrowright'))yaw-=.025*dt;orient();renderer.render(scene,camera);}
+ requestAnimationFrame(animate);
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ status.textContent='ADILIA · 24 WERKE · 3D';
+} catch(err){status.textContent='Der 3D-Raum konnte nicht geladen werden.';document.getElementById('help').textContent='Bitte Internetverbindung prüfen oder Seite neu laden.';console.error(err);}
+</script></body></html>`;
 }
 
 const styles = `
 .c3-museum {background:#f7f5ef;color:#294a3d;min-height:75vh;padding:35px 0 90px;font-family:Georgia,serif}
 .c3-museum * {box-sizing:border-box}
- .c3-shell {max-width:1320px;margin:0 auto;padding:0 6%}
+.c3-shell {max-width:1320px;margin:0 auto;padding:0 6%}
 .c3-eyebrow {font:11px/1.6 Arial,sans-serif;letter-spacing:2.2px;color:#877963;margin:0 0 9px}
 .c3-museum h1 {font-size:clamp(30px,4vw,46px);font-weight:400;margin:0 0 18px}
 .c3-lead {font:15px/1.85 Arial,sans-serif;max-width:790px;color:#666a60;margin:0 0 28px}
@@ -211,6 +182,8 @@ const styles = `
 .c3-heading h2{font-size:clamp(32px,5vw,50px);font-weight:400;margin:0}
 .c3-heading>span{font:13px Arial,sans-serif;color:#888079;white-space:nowrap}
 .c3-desktop-room{margin-top:20px}
+.c3-real3d-iframe{display:block;width:100%;height:clamp(490px,62vw,730px);border:1px solid #cbbfae;background:#dfd7c6;box-shadow:0 12px 32px #493b2d26}
+.c3-immersive-wrapper .c3-instruction{max-width:800px;margin:17px auto 10px}
 .c3-room-label{text-align:center;background:#e9e4d7;color:#87775b;border:1px solid #d5cfbf;border-bottom:0;font:11px/1.6 Arial,sans-serif;letter-spacing:2.3px;padding:13px}
 .c3-sparkle{padding:0 18px;color:#a88f60}
 /* Ein begehbar wirkender Raum mit Perspektive und Seitenwänden. */
