@@ -148,4 +148,19 @@ const styles = `
 .cg-lightbox{position:fixed;z-index:9999;inset:0;background:rgba(17,26,22,.97);color:#fff;display:flex;flex-direction:column;font-family:Arial,sans-serif}.cg-lightbox-top,.cg-lightbox-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px clamp(15px,3vw,35px);min-height:64px}.cg-lightbox-top{border-bottom:1px solid #ffffff22}.cg-lightbox-top>span{font-size:13px;letter-spacing:1.5px}.cg-lightbox-count{color:#bbc9bf;margin-left:12px}.cg-lightbox button{background:transparent;color:#fff;border:1px solid #ffffff55;cursor:pointer;padding:9px 13px}.cg-lightbox button:disabled{opacity:.35;cursor:not-allowed}.cg-lightbox-stage{flex:1;min-height:0;display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:0}.cg-arrow{border:0!important;font-size:45px;align-self:stretch}.cg-lightbox-image{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-y}.cg-lightbox-image img{display:block;max-width:100%;max-height:calc(100dvh - 155px);width:auto;height:auto;object-fit:contain;transition:transform .15s ease}.cg-lightbox-bottom{border-top:1px solid #ffffff22;font-size:13px}.cg-controls{display:flex;align-items:center;gap:10px}.cg-controls span{font-size:12px;min-width:40px;text-align:center}
 @media(max-width:750px){.cg-shell{padding:0 6%}.cg-room-grid{grid-template-columns:minmax(0,1fr);gap:20px}.cg-room-media{height:210px}.cg-wall{grid-template-columns:minmax(0,1fr);gap:33px;padding:22px 14px 35px}.cg-frame{min-height:unset;padding:9px;border-width:7px}.cg-frame img{max-height:unset}.cg-piece figcaption{font-size:12px}.cg-lightbox-stage{grid-template-columns:43px minmax(0,1fr) 43px}.cg-arrow{font-size:32px;padding:0!important}.cg-lightbox-top,.cg-lightbox-bottom{min-height:58px}.cg-lightbox-image img{max-height:calc(100dvh - 145px)}}
 @media(prefers-reduced-motion:reduce){.cg-frame *,.cg-lightbox-image img{transition:none!important}}
+
+
+.cg-museum button.cg-frame:hover,
+.cg-museum button.cg-frame:focus-visible {
+  background: #ffffff !important;
+  border-color: #f9f8f3 !important;
+  box-shadow: 0 16px 32px rgba(36, 75, 60, 0.18);
+}
+
+
+.cg-museum .cg-frame {
+  transition: box-shadow 0.25s ease;
+}
+
+
 `;
