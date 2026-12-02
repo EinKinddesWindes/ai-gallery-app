@@ -1,6 +1,6 @@
               <div><p className="cg-eyebrow">RAUM 01 · ILLUSTRATIONEN</p><h2>Adilia</h2></div>
               <span>{artworks.length} Werke</span>
-            </div>
+           
             <p className="cg-lead">Eine Bilderreise durch die Welt von Adilia. Wählen Sie ein Werk, um es in Ruhe und in voller Größe zu betrachten.</p>
             <div className="cg-gallery-entrance" aria-hidden="true">
               <span className="cg-gallery-entrance-line" />
