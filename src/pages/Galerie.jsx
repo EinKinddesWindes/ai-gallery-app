@@ -37,23 +37,13 @@ export default function Galerie() {
   return (
     <main className="clara-portal">
       <style>{styles}</style>
-      <section className="clara-portal-inner" aria-label="Claras virtuelle Kunstgalerie">
-        <p className="clara-overline">CLARA KANG · VIRTUELLE KUNSTGALERIE</p>
-        <div className="clara-topline">
-          <div>
-            <h1>Claras ART GALLERY</h1>
-            <p className="clara-subtitle">
-              {view === "exterior"
-                ? "Willkommen in meinen Bilderwelten. Öffnen Sie die Tür und entdecken Sie die Galerie."
-                : "Vier Geschichten, vier Ausstellungsräume. Wählen Sie eine Tür."}
-            </p>
-          </div>
+     
           {view === "lobby" && (
             <button type="button" className="clara-back" onClick={() => go("exterior")}>
               ← Zurück zum Eingang
             </button>
           )}
-        </div>
+      
 
         {view === "exterior" ? (
           <>
