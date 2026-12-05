@@ -37,7 +37,14 @@ export default function Galerie() {
   return (
     <main className="clara-portal">
       <style>{styles}</style>
-     
+       
+<style>{`
+  .clara-overline,
+  .clara-topline {
+    display: none !important;
+  }
+`}</style>
+
           {view === "lobby" && (
             <button type="button" className="clara-back" onClick={() => go("exterior")}>
               ← Zurück zum Eingang
