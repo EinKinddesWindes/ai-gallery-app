@@ -211,7 +211,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script type="module">
 const artworks = ${pictures};
 const status = document.getElementById('status');
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,75),new THREE.MeshStandardMaterial({map:floorTex,roughness:.72}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.01,-12);scene.add(floor);
+ 
  try {
  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
