@@ -44,7 +44,7 @@ export default function Galerie() {
       display: none !important;
     }
   `}</style>
-  <section className="clara-portal-inner"
+  <section className="clara-portal-inner">
 
           {view === "lobby" && (
             <button type="button" className="clara-back" onClick={() => go("exterior")}>
