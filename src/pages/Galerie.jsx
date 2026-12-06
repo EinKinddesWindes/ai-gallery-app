@@ -212,7 +212,8 @@ const styles = `
   opacity: 1;
 }
 
-.clara-entry-hit{position:absolute;left:43.7%;top:44%;width:29%;height:41%;background:transparent;border:0;cursor:pointer;display:flex;align-items:end;justify-content:center;padding-bottom:12px;transition:background .2s}
+.clara-entry-hit{position:absolute;left:43.7%;top:44%;width:29%;height:41%;background:transparent;border:0;cursor:pointer;display:flex;align-items:end;justify-content:center;padding-bottom:12px;transition:background .2s
+z-index: 6;}
 .clara-entry-hit:hover,.clara-entry-hit:focus-visible{background:#fffad118;outline:2px solid #f6e5ad;outline-offset:-2px}
 .clara-entry-hit span,.clara-enter-button{font:600 clamp(12px,1.3vw,16px)/1.2 Arial,sans-serif;background:#254e3fe8;color:#fff4d8;border:1px solid #e8cb87;border-radius:36px;padding:10px 20px;box-shadow:0 5px 25px #0f251f77;white-space:nowrap}
 .clara-enter-button{position:absolute;left:50%;top:74%;transform:translateX(-50%);cursor:pointer;z-index:5}
