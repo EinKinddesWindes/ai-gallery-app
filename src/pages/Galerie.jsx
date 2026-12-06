@@ -191,7 +191,7 @@ const styles = `
 .clara-portal-v2-inner{max-width:1480px;padding:0 clamp(12px,3vw,42px);margin:0 auto}
 .clara-stage{width:min(100%,calc((100dvh - 180px)*1.7778));max-width:100%;aspect-ratio:16/9;position:relative;margin:0 auto;border-radius:17px;overflow:hidden;border:1px solid #d5d9cd;background:#e7e9dc;box-shadow:0 12px 38px #213c2c26;isolation:isolate}
 .clara-stage-photo{position:absolute;width:100%;height:100%;inset:0;object-fit:fill;display:block;user-select:none;pointer-events:none;transition:transform 1.15s ease,filter 1.15s ease}
-.clara-stage.entering .clara-stage-photo:first-child{transform:scale(1.42);filter:blur(4px)}
+.clara-stage.entering .clara-stage-photo:first-child{transform:scale(1.42)}
 .clara-entering-lobby{opacity:0;animation:clara-lobby-appear 1.25s ease both}
 @keyframes clara-lobby-appear{0%,30%{opacity:0;transform:scale(1.14)}100%{opacity:1;transform:scale(1)}}
 .clara-glass-doors{position:absolute;left:45.7%;top:46.5%;width:26.3%;height:35.4%;perspective:650px;display:flex;pointer-events:none}
