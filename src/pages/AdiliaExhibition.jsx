@@ -226,7 +226,7 @@ const status = document.getElementById('status');
  scene.background = new THREE.Color(0xece7db);
  scene.fog = new THREE.Fog(0xece7db, 24, 84);
  const camera = new THREE.PerspectiveCamera(73, innerWidth/innerHeight,.08,140);
- camera.position.set(0,1.67,22);
+ camera.position.set(0,1.67,23);
  let yaw = 0, pitch = 0;
  function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}
  orient();
