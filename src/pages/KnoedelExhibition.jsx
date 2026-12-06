@@ -41,8 +41,7 @@ export default function KnoedelExhibition({ onBack }) {
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = old; };
   }, [active]);
-
-  const change = delta => { setActive(i => (i + delta + artworks.length) % artworks.length); setZoom(1); };
+const change = delta => { setActive(i => (i + delta + artworks.length) % artworks.length); setZoom(1); };
   return (
     <main className="kp-exhibition">
       <style>{styles}</style>
@@ -74,7 +73,6 @@ export default function KnoedelExhibition({ onBack }) {
     </main>
   );
 }
-
 function makeMuseumHTML(works) {
   const pictures = JSON.stringify(works).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="de"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -122,44 +120,71 @@ try {
    const cornice=mesh(new THREE.BoxGeometry(len,.18,.42),gold,R*Math.sin(a),4.78,R*Math.cos(a));cornice.rotation.y=a;
  }
  // Elegant slim pillars placed BETWEEN the paintings, leaving the title wall clear.
-const pillarAngles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
-  .map(d => d * Math.PI / 180);
+ const pillarAngles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+   .map(d => d * Math.PI / 180);
+ pillarAngles.forEach((a) => {
+   const px = 13.48 * Math.sin(a);
+   const pz = 13.48 * Math.cos(a);
+   mesh(new THREE.CylinderGeometry(.14, .18, 4.6, 18), cream, px, 2.36, pz);
+   mesh(new THREE.CylinderGeometry(.28, .28, .12, 20), gold, px, .10, pz);
+   mesh(new THREE.CylinderGeometry(.24, .24, .12, 20), gold, px, 4.63, pz);
+ });
+ // Circular floor ornament: keep the original gallery/pedestal unchanged.
+ const ring=mesh(new THREE.TorusGeometry(8.7,.045,10,112),gold,0,.03,0);ring.rotation.x=Math.PI/2;
+ const ring2=mesh(new THREE.TorusGeometry(3,.065,10,96),jade,0,.05,0);ring2.rotation.x=Math.PI/2;
+ const podium=mesh(new THREE.CylinderGeometry(1.7,1.85,.54,48),cream,0,.27,0);
+ mesh(new THREE.CylinderGeometry(1.65,1.7,.085,48),gold,0,.59,0);
 
-pillarAngles.forEach((a) => {
-  const px = 13.48 * Math.sin(a);
-  const pz = 13.48 * Math.cos(a);
-
-  mesh(new THREE.CylinderGeometry(.14, .18, 4.6, 18), cream, px, 2.36, pz);
-  mesh(new THREE.CylinderGeometry(.28, .28, .12, 20), gold, px, .10, pz);
-  mesh(new THREE.CylinderGeometry(.24, .24, .12, 20), gold, px, 4.63, pz);
-});
- // Circular floor inlay with a cleaner royal crown sculpture.
-const ring = mesh(new THREE.TorusGeometry(8.7, .045, 10, 112), gold, 0, .03, 0);
-ring.rotation.x = Math.PI / 2;
-
-const ring2 = mesh(new THREE.TorusGeometry(3, .065, 10, 96), jade, 0, .05, 0);
-ring2.rotation.x = Math.PI / 2;
-
-const podium = mesh(new THREE.CylinderGeometry(1.7, 1.85, .54, 48), cream, 0, .27, 0);
-mesh(new THREE.CylinderGeometry(1.65, 1.7, .085, 48), gold, 0, .59, 0);
-
-// prettier crown base
-mesh(new THREE.CylinderGeometry(.92, 1.02, .30, 36), gold, 0, .95, 0);
-
-const crownRim = mesh(new THREE.TorusGeometry(.96, .05, 12, 72), jade, 0, 1.08, 0);
-crownRim.rotation.x = Math.PI / 2;
-
-// 5 cleaner crown points
-for (let j = 0; j < 5; j++) {
-  const a = j * 2 * Math.PI / 5;
-  const r = .70;
-
-  mesh(new THREE.ConeGeometry(.14, .78, 12), gold, r * Math.sin(a), 1.55, r * Math.cos(a));
-  mesh(new THREE.SphereGeometry(.08, 12, 10), centerM, r * Math.sin(a), 1.95, r * Math.cos(a));
-}
-
-mesh(new THREE.SphereGeometry(.16, 14, 12), gold, 0, 1.35, 0);
-
+ // One solid, continuous crown instead of separate cones. Bright yellow gold.
+ // A sculpted circular band rises into five joined points with rounded gold tips.
+ const crownYellow = new THREE.MeshStandardMaterial({
+   color: 0xffd600, metalness: .36, roughness: .31,
+   emissive: 0xffb900, emissiveIntensity: .10, side: THREE.DoubleSide
+ });
+ const crownHighlight = new THREE.MeshStandardMaterial({
+   color: 0xffe54a, metalness: .28, roughness: .27,
+   emissive: 0xffd000, emissiveIntensity: .09
+ });
+ const crownRadius = .96, crownInnerRadius = .82;
+ const crownBaseY = .70, crownLowEdgeY = 1.36;
+ const crownTeeth = 5, crownSegments = 200;
+ const vertices = [], indices = [];
+ const TAU = Math.PI * 2;
+ function upperEdge(angle) {
+   // Five smoothly connected triangular tips: every peak grows out of the band.
+   const phase = ((angle / TAU * crownTeeth + .25) % 1 + 1) % 1;
+   const rise = Math.pow(1 - 2 * Math.abs(phase - .5), 1.12);
+   return crownLowEdgeY + .69 * rise;
+ }
+ for (let i=0; i<=crownSegments; i++) {
+   const angle = TAU * i / crownSegments;
+   const sn=Math.sin(angle), cs=Math.cos(angle), tip=upperEdge(angle);
+   // Outer lower edge, outer pointed edge, inner pointed edge, inner lower edge.
+   vertices.push(crownRadius*sn,crownBaseY,crownRadius*cs);
+   vertices.push(crownRadius*sn,tip,crownRadius*cs);
+   vertices.push(crownInnerRadius*sn,tip,crownInnerRadius*cs);
+   vertices.push(crownInnerRadius*sn,crownBaseY,crownInnerRadius*cs);
+ }
+ for (let i=0; i<crownSegments; i++) {
+   const k=i*4, next=k+4;
+   for (const [a,b,c,d] of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]) {
+     indices.push(k+a,k+b,k+c, k+a,k+c,k+d);
+   }
+ }
+const crownGeometry = new THREE.BufferGeometry();
+ crownGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ crownGeometry.setIndex(indices);crownGeometry.computeVertexNormals();
+ mesh(crownGeometry,crownYellow);
+ // The two golden rings are physically joined to the curved crown band.
+ const lowerTrim=mesh(new THREE.TorusGeometry(crownRadius,.055,12,100),crownHighlight,0,.80,0);
+ lowerTrim.rotation.x=Math.PI/2;
+ const upperBandTrim=mesh(new THREE.TorusGeometry(crownRadius,.038,12,100),crownHighlight,0,1.12,0);
+ upperBandTrim.rotation.x=Math.PI/2;
+ for(let j=0;j<crownTeeth;j++){
+   const peakAngle=TAU*(j+.25)/crownTeeth;
+   mesh(new THREE.SphereGeometry(.075,16,12),crownHighlight,
+     crownRadius*Math.sin(peakAngle),crownLowEdgeY+.69,crownRadius*Math.cos(peakAngle));
+ }
  // Diffuse decorative lights and an illuminated circular ceiling ornament.
  const ceilRing=mesh(new THREE.TorusGeometry(5.1,.07,12,100),gold,0,5.08,0);ceilRing.rotation.x=Math.PI/2;
  const ceilRing2=mesh(new THREE.TorusGeometry(4.5,.034,12,100),accent,0,5.07,0);ceilRing2.rotation.x=Math.PI/2;
@@ -201,14 +226,8 @@ mesh(new THREE.SphereGeometry(.16, 14, 12), gold, 0, 1.35, 0);
  ctx.fillStyle='#547257';ctx.textAlign='center';ctx.font='73px Georgia';ctx.fillText('KNÖDELPRINZESSIN',512,109);
  ctx.font='25px Arial';ctx.fillText('DIE BILDERWELT VON CLARA KANG',512,179);
  const signTx=new THREE.CanvasTexture(signC);signTx.colorSpace=THREE.SRGBColorSpace;
-const sign = mesh(
-  new THREE.PlaneGeometry(5.2, 1.25),
-  new THREE.MeshBasicMaterial({ map: signTx, side: THREE.DoubleSide }),
-  0,
-  3.55,
-  13.78
-);
-sign.rotation.y = Math.PI;
+ const sign=mesh(new THREE.PlaneGeometry(5.2,1.25),new THREE.MeshBasicMaterial({map:signTx,side:THREE.DoubleSide}),0,3.55,13.78);
+ sign.rotation.y=Math.PI;
  // Mouse-look and keyboard navigation. Hold direction buttons for touch.
  const keys=new Set();let held=null;let drag=false,changed=false,startX=0,startY=0,lastX=0,lastY=0;
  const ray=new THREE.Raycaster(),p=new THREE.Vector2();
