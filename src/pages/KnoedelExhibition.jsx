@@ -121,26 +121,45 @@ try {
    const line=mesh(new THREE.BoxGeometry(len,.12,.33),gold,R*Math.sin(a),.12,R*Math.cos(a));line.rotation.y=a;
    const cornice=mesh(new THREE.BoxGeometry(len,.18,.42),gold,R*Math.sin(a),4.78,R*Math.cos(a));cornice.rotation.y=a;
  }
- // Royal pillars, grouped along the curved walls.
- for(let i=0;i<12;i++){
-  const a=i*Math.PI/6,px=13.92*Math.sin(a),pz=13.92*Math.cos(a);
-  mesh(new THREE.CylinderGeometry(.23,.27,4.7,12),cream,px,2.4,pz);
-  mesh(new THREE.CylinderGeometry(.39,.39,.2,16),gold,px,.22,pz);
-  mesh(new THREE.CylinderGeometry(.35,.35,.2,16),gold,px,4.73,pz);
- }
- // Circular jade-and-gold floor inlay, with a warm central crown sculpture.
- const ring=mesh(new THREE.TorusGeometry(8.7,.045,10,112),gold,0,.03,0);ring.rotation.x=Math.PI/2;
- const ring2=mesh(new THREE.TorusGeometry(3,.065,10,96),jade,0,.05,0);ring2.rotation.x=Math.PI/2;
- const podium=mesh(new THREE.CylinderGeometry(1.7,1.85,.54,48),cream,0,.27,0);
- mesh(new THREE.CylinderGeometry(1.65,1.7,.085,48),gold,0,.59,0);
- // Seven elegant golden crown spikes, deliberately a stylized sculptural object.
- mesh(new THREE.CylinderGeometry(.9,.95,.27,7),gold,0,1.01,0);
- for(let j=0;j<7;j++){
-  const a=j*2*Math.PI/7;
-  const spike=mesh(new THREE.ConeGeometry(.23,1.03,8),centerM,.72*Math.sin(a),1.65,.72*Math.cos(a));
-  mesh(new THREE.SphereGeometry(.11,12,10),gold,.72*Math.sin(a),2.18,.72*Math.cos(a));
- }
- mesh(new THREE.SphereGeometry(.22,16,12),centerM,0,1.34,0);
+ // Elegant slim pillars placed BETWEEN the paintings, leaving the title wall clear.
+const pillarAngles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+  .map(d => d * Math.PI / 180);
+
+pillarAngles.forEach((a) => {
+  const px = 13.48 * Math.sin(a);
+  const pz = 13.48 * Math.cos(a);
+
+  mesh(new THREE.CylinderGeometry(.14, .18, 4.6, 18), cream, px, 2.36, pz);
+  mesh(new THREE.CylinderGeometry(.28, .28, .12, 20), gold, px, .10, pz);
+  mesh(new THREE.CylinderGeometry(.24, .24, .12, 20), gold, px, 4.63, pz);
+});
+ // Circular floor inlay with a cleaner royal crown sculpture.
+const ring = mesh(new THREE.TorusGeometry(8.7, .045, 10, 112), gold, 0, .03, 0);
+ring.rotation.x = Math.PI / 2;
+
+const ring2 = mesh(new THREE.TorusGeometry(3, .065, 10, 96), jade, 0, .05, 0);
+ring2.rotation.x = Math.PI / 2;
+
+const podium = mesh(new THREE.CylinderGeometry(1.7, 1.85, .54, 48), cream, 0, .27, 0);
+mesh(new THREE.CylinderGeometry(1.65, 1.7, .085, 48), gold, 0, .59, 0);
+
+// prettier crown base
+mesh(new THREE.CylinderGeometry(.92, 1.02, .30, 36), gold, 0, .95, 0);
+
+const crownRim = mesh(new THREE.TorusGeometry(.96, .05, 12, 72), jade, 0, 1.08, 0);
+crownRim.rotation.x = Math.PI / 2;
+
+// 5 cleaner crown points
+for (let j = 0; j < 5; j++) {
+  const a = j * 2 * Math.PI / 5;
+  const r = .70;
+
+  mesh(new THREE.ConeGeometry(.14, .78, 12), gold, r * Math.sin(a), 1.55, r * Math.cos(a));
+  mesh(new THREE.SphereGeometry(.08, 12, 10), centerM, r * Math.sin(a), 1.95, r * Math.cos(a));
+}
+
+mesh(new THREE.SphereGeometry(.16, 14, 12), gold, 0, 1.35, 0);
+
  // Diffuse decorative lights and an illuminated circular ceiling ornament.
  const ceilRing=mesh(new THREE.TorusGeometry(5.1,.07,12,100),gold,0,5.08,0);ceilRing.rotation.x=Math.PI/2;
  const ceilRing2=mesh(new THREE.TorusGeometry(4.5,.034,12,100),accent,0,5.07,0);ceilRing2.rotation.x=Math.PI/2;
@@ -182,8 +201,14 @@ try {
  ctx.fillStyle='#547257';ctx.textAlign='center';ctx.font='73px Georgia';ctx.fillText('KNÖDELPRINZESSIN',512,109);
  ctx.font='25px Arial';ctx.fillText('DIE BILDERWELT VON CLARA KANG',512,179);
  const signTx=new THREE.CanvasTexture(signC);signTx.colorSpace=THREE.SRGBColorSpace;
- const sign=mesh(new THREE.PlaneGeometry(6.6,1.65),new THREE.MeshBasicMaterial({map:signTx,side:THREE.DoubleSide}),0,3.55,13.95);
- sign.rotation.y=Math.PI;
+const sign = mesh(
+  new THREE.PlaneGeometry(5.2, 1.25),
+  new THREE.MeshBasicMaterial({ map: signTx, side: THREE.DoubleSide }),
+  0,
+  3.55,
+  13.78
+);
+sign.rotation.y = Math.PI;
  // Mouse-look and keyboard navigation. Hold direction buttons for touch.
  const keys=new Set();let held=null;let drag=false,changed=false,startX=0,startY=0,lastX=0,lastY=0;
  const ray=new THREE.Raycaster(),p=new THREE.Vector2();
