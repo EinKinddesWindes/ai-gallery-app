@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdiliaExhibition from "./AdiliaExhibition";
 import ClaraEntranceDoors from "./ClaraEntranceDoors";
+import KnoedelExhibition from "./KnoedelExhibition";
 
 // Diese zwei Bilder sind schon im GitHub-Projekt vorhanden.
 const BASE = import.meta.env.BASE_URL;
@@ -11,7 +12,7 @@ const ROOMS = [
   { id: "adilia", title: "Adilia", short: "24 Illustrationen", available: true },
   { id: "wind", title: "Das Kind des Windes", short: "In Vorbereitung", available: false },
   { id: "stern", title: "Wenn ein Stern fällt", short: "In Vorbereitung", available: false },
-  { id: "knoedel", title: "Knödelprinzessin", short: "In Vorbereitung", available: false },
+  { id: "knoedel", title: "Knödelprinzessin", short: "23 Illustrationen", available: true },
 ];
 
 export default function Galerie() {
@@ -32,12 +33,12 @@ export default function Galerie() {
     const next = {
       opening: ["entering", 1400],
       entering: ["lobby", 1800],
-      roomOpening: ["adilia", 850],
+      roomOpening: [ROOMS[chosenRoom].id, 850],
     }[view];
     if (!next) return;
     const timer = window.setTimeout(() => setView(next[0]), next[1]);
     return () => window.clearTimeout(timer);
-  }, [view]);
+  }, [view, chosenRoom]);
 
   function go(next) {
     setNotice("");
@@ -76,7 +77,7 @@ export default function Galerie() {
   useEffect(() => {
     function onKey(e) {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-      if (view === "adilia" || view === "roomOpening") return;
+      if (view === "adilia" || view === "knoedel" || view === "roomOpening") return;
       const direction = {
         ArrowUp: "forward", ArrowDown: "back", ArrowLeft: "left", ArrowRight: "right",
       }[e.key];
@@ -90,6 +91,9 @@ export default function Galerie() {
 
   if (view === "adilia") {
     return <AdiliaExhibition onBack={() => go("lobby")} />;
+  }
+  if (view === "knoedel") {
+    return <KnoedelExhibition onBack={() => go("lobby")} />;
   }
 
   const isOutside = ["exterior", "opening", "ready", "entering"].includes(view);
@@ -131,7 +135,7 @@ export default function Galerie() {
                   disabled={view === "roomOpening"}
                 ><span>{room.available ? "Eintreten ↑" : "In Vorbereitung"}</span></button>
               ))}
-              {view === "roomOpening" && <div className="clara-room-fade"><span>Adilia · Ausstellung betreten</span></div>}
+              {view === "roomOpening" && <div className="clara-room-fade"><span>{ROOMS[chosenRoom].title} · Ausstellung betreten</span></div>}
             </>
           )}
 
