@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AdiliaExhibition from "./AdiliaExhibition";
+import ClaraEntranceDoors from "./ClaraEntranceDoors";
 
 // Diese zwei Bilder sind schon im GitHub-Projekt vorhanden.
 const BASE = import.meta.env.BASE_URL;
@@ -104,10 +105,7 @@ export default function Galerie() {
               <img src={EXTERIOR} className="clara-stage-photo" alt="Claras ART GALLERY mit geschlossenem Glaseingang" draggable="false" />
               {/* Die zweite Szene erscheint beim Hineingehen weich hinter dem Eingang. */}
              
-              <div className="clara-glass-doors" aria-hidden="true">
-                <span className="clara-glass-door clara-door-left" />
-                <span className="clara-glass-door clara-door-right" />
-              </div>
+             <ClaraEntranceDoors view={view} />
               {view === "exterior" && (
                 <button className="clara-entry-hit" type="button" onClick={() => go("opening")} aria-label="Galerietüren öffnen" title="Tür öffnen">
                   <span>Tür öffnen</span>
