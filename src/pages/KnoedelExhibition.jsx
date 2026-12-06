@@ -139,7 +139,7 @@ try {
    color: 0xb3d68b, roughness: .68, metalness: 0
  });
  const podium=mesh(new THREE.CylinderGeometry(1.7,1.85,.54,48),royalRobeGreen,0,.27,0);
- mesh(new THREE.CylinderGeometry(1.65,1.7,.085,48),gold,0,.59,0);
+ mesh(new THREE.CylinderGeometry(1.65,1.7,.085,48),royalRobeGreen,0,.59,0);
 
  // Genuinely three-dimensional hollow crown. Five points wrap around ALL 360 degrees:
  // different facets are visible as you walk around it, not one flat front panel.
