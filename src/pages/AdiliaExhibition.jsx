@@ -309,7 +309,7 @@ const status = document.getElementById('status');
   button.addEventListener('pointerdown',e=>{e.preventDefault();tapDirection=button.dataset.move;button.setPointerCapture(e.pointerId);});
   for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,()=>tapDirection=null);
  });
- function travel(forward,strafe){const speed=.13;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*strafe)*speed;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*speed;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-4.6,4.6);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-46.5,21);}
+ function travel(forward,strafe){const speed=.13;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*strafe)*speed;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*speed;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-4.6,4.6);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-46.5,24);}
  let last=0;
  function animate(ms){requestAnimationFrame(animate);const dt=Math.min((ms-last)/16.67,2);last=ms;const f=(keys.has('w')||keys.has('arrowup')||tapDirection==='forward'?1:0)-(keys.has('s')||keys.has('arrowdown')||tapDirection==='back'?1:0);const st=(keys.has('d')||tapDirection==='right'?1:0)-(keys.has('a')||tapDirection==='left'?1:0);if(f||st)travel(f*dt,st*dt);if(keys.has('arrowleft'))yaw+=.025*dt;if(keys.has('arrowright'))yaw-=.025*dt;orient();renderer.render(scene,camera);}
  requestAnimationFrame(animate);
