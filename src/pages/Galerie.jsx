@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AdiliaExhibition from "./AdiliaExhibition";
 import ClaraEntranceDoors from "./ClaraEntranceDoors";
 import KnoedelExhibition from "./KnoedelExhibition";
+import WindExhibition from "./WindExhibition";
 
 // Diese zwei Bilder sind schon im GitHub-Projekt vorhanden.
 const BASE = import.meta.env.BASE_URL;
@@ -10,7 +11,7 @@ const LOBBY = `${BASE}gallery/entrance/lobby.webp`;
 
 const ROOMS = [
   { id: "adilia", title: "Adilia", short: "24 Illustrationen", available: true },
-  { id: "wind", title: "Das Kind des Windes", short: "In Vorbereitung", available: false },
+  { id: "wind", title: "Das Kind des Windes", short: "29 Illustrationen", available: true },
   { id: "stern", title: "Wenn ein Stern fällt", short: "In Vorbereitung", available: false },
   { id: "knoedel", title: "Knödelprinzessin", short: "23 Illustrationen", available: true },
 ];
@@ -77,7 +78,7 @@ export default function Galerie() {
   useEffect(() => {
     function onKey(e) {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-      if (view === "adilia" || view === "knoedel" || view === "roomOpening") return;
+      if (view === "adilia" || view === "knoedel" || view === "wind" || view === "roomOpening") return;
       const direction = {
         ArrowUp: "forward", ArrowDown: "back", ArrowLeft: "left", ArrowRight: "right",
       }[e.key];
@@ -94,6 +95,9 @@ export default function Galerie() {
   }
   if (view === "knoedel") {
     return <KnoedelExhibition onBack={() => go("lobby")} />;
+  }
+  if (view === "wind") {
+    return <WindExhibition onBack={() => go("lobby")} />;
   }
 
   const isOutside = ["exterior", "opening", "ready", "entering"].includes(view);
