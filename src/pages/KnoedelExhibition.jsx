@@ -74,6 +74,7 @@ export default function KnoedelExhibition({ onBack }) {
     </main>
   );
 }
+
 function makeMuseumHTML(works) {
   const pictures = JSON.stringify(works).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="de"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -120,7 +121,7 @@ try {
    const line=mesh(new THREE.BoxGeometry(len,.12,.33),gold,R*Math.sin(a),.12,R*Math.cos(a));line.rotation.y=a;
    const cornice=mesh(new THREE.BoxGeometry(len,.18,.42),gold,R*Math.sin(a),4.78,R*Math.cos(a));cornice.rotation.y=a;
  }
-  // Elegant slim pillars placed BETWEEN the paintings, leaving the title wall clear.
+ // Elegant slim pillars placed BETWEEN the paintings, leaving the title wall clear.
  const pillarAngles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
    .map(d => d * Math.PI / 180);
  pillarAngles.forEach((a) => {
@@ -133,11 +134,16 @@ try {
  // Circular floor ornament: keep the original gallery/pedestal unchanged.
  const ring=mesh(new THREE.TorusGeometry(8.7,.045,10,112),gold,0,.03,0);ring.rotation.x=Math.PI/2;
  const ring2=mesh(new THREE.TorusGeometry(3,.065,10,96),jade,0,.05,0);ring2.rotation.x=Math.PI/2;
- const podium=mesh(new THREE.CylinderGeometry(1.7,1.85,.54,48),cream,0,.27,0);
+ // Pedestal in the same soft spring-green as the king's coat.
+ const royalRobeGreen = new THREE.MeshStandardMaterial({
+   color: 0xb3d68b, roughness: .68, metalness: 0
+ });
+ const podium=mesh(new THREE.CylinderGeometry(1.7,1.85,.54,48),royalRobeGreen,0,.27,0);
  mesh(new THREE.CylinderGeometry(1.65,1.7,.085,48),gold,0,.59,0);
 
- // One solid, continuous crown instead of separate cones. Bright yellow gold.
- // A sculpted circular band rises into five joined points with rounded gold tips.
+ // Genuinely three-dimensional hollow crown. Five points wrap around ALL 360 degrees:
+ // different facets are visible as you walk around it, not one flat front panel.
+ // Keep the existing bright-yellow material, gold highlights and connected lower band.
  const crownYellow = new THREE.MeshStandardMaterial({
    color: 0xffd600, metalness: .36, roughness: .31,
    emissive: 0xffb900, emissiveIntensity: .10, side: THREE.DoubleSide
@@ -148,45 +154,41 @@ try {
  });
  const crownRadius = .96, crownInnerRadius = .82;
  const crownBaseY = .70, crownLowEdgeY = 1.36;
- const crownTeeth = 5, crownSegments = 240;
+ const crownTeeth = 5, crownSegments = 300;
  const vertices = [], indices = [];
  const TAU = Math.PI * 2;
- // Put all FIVE points across the FRONT half of the same continuous crown.
- // Previously the five points were distributed all around the circle,
- // which made only two or three visible from the entrance viewpoint.
  function upperEdge(angle) {
-   const frontAngle = Math.atan2(Math.sin(angle), Math.cos(angle));
-   if (Math.abs(frontAngle) > Math.PI / 2) return crownLowEdgeY;
-   const segment = (frontAngle + Math.PI / 2) / (Math.PI / crownTeeth);
-   const triangularRise = 1 - 2 * Math.abs((segment % 1) - .5);
-   return crownLowEdgeY + .69 * Math.pow(Math.max(0, triangularRise), 1.12);
+   // One peak per 72 degrees, including a peak facing the original entry camera.
+   const phase = ((angle / TAU * crownTeeth + .5) % 1 + 1) % 1;
+   const rise = 1 - 2 * Math.abs(phase - .5);
+   return crownLowEdgeY + .69 * Math.pow(Math.max(0, rise), 1.12);
  }
  for (let i=0; i<=crownSegments; i++) {
    const angle = TAU * i / crownSegments;
    const sn=Math.sin(angle), cs=Math.cos(angle), tip=upperEdge(angle);
-   // Outer lower edge, outer pointed edge, inner pointed edge, inner lower edge.
+   // Outside face, crown thickness and inside face: real, visible 3D depth.
    vertices.push(crownRadius*sn,crownBaseY,crownRadius*cs);
    vertices.push(crownRadius*sn,tip,crownRadius*cs);
    vertices.push(crownInnerRadius*sn,tip,crownInnerRadius*cs);
    vertices.push(crownInnerRadius*sn,crownBaseY,crownInnerRadius*cs);
  }
  for (let i=0; i<crownSegments; i++) {
-   const k=i*4, next=k+4;
+   const k=i*4;
    for (const [a,b,c,d] of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]) {
-     indices.push(k+a,k+b,k+c, k+a,k+c,k+d);
+     indices.push(k+a,k+b,k+c,k+a,k+c,k+d);
    }
  }
  const crownGeometry = new THREE.BufferGeometry();
  crownGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
- crownGeometry.setIndex(indices);crownGeometry.computeVertexNormals();
+ crownGeometry.setIndex(indices);
+ crownGeometry.computeVertexNormals();
  mesh(crownGeometry,crownYellow);
- // The two golden rings are physically joined to the curved crown band.
  const lowerTrim=mesh(new THREE.TorusGeometry(crownRadius,.055,12,100),crownHighlight,0,.80,0);
  lowerTrim.rotation.x=Math.PI/2;
  const upperBandTrim=mesh(new THREE.TorusGeometry(crownRadius,.038,12,100),crownHighlight,0,1.12,0);
  upperBandTrim.rotation.x=Math.PI/2;
  for(let j=0;j<crownTeeth;j++){
-   const peakAngle=-Math.PI/2+(j+.5)*Math.PI/crownTeeth;
+   const peakAngle=j*TAU/crownTeeth;
    mesh(new THREE.SphereGeometry(.075,16,12),crownHighlight,
      crownRadius*Math.sin(peakAngle),crownLowEdgeY+.69,crownRadius*Math.cos(peakAngle));
  }
@@ -225,7 +227,7 @@ try {
   },undefined,e=>console.warn('Bild fehlt:',art.src,e));
   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.76,.19),labelMaterial(index));plaque.position.set(0,-1.23,.25);g.add(plaque);
  });
-  // Museum entrance panel toward the unoccupied angle.
+ // Museum entrance panel toward the unoccupied angle.
  const signC=document.createElement('canvas');signC.width=1024;signC.height=256;
  const ctx=signC.getContext('2d');ctx.fillStyle='#f6efdb';ctx.fillRect(0,0,1024,256);
  ctx.fillStyle='#547257';ctx.textAlign='center';ctx.font='73px Georgia';ctx.fillText('KNÖDELPRINZESSIN',512,109);
@@ -257,7 +259,7 @@ try {
   if(keys.has('arrowright'))yaw-=.026*dt;
   orient();renderer.render(scene,camera);
  }
-  requestAnimationFrame(animate);
+ requestAnimationFrame(animate);
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 } catch(err){document.getElementById('status').textContent='3D-Ausstellung konnte nicht geladen werden';document.getElementById('help').textContent='Bitte Internetverbindung prüfen und neu laden';console.error(err);}
 </script></body></html>`;
