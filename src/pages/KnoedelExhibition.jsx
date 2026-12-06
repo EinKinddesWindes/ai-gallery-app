@@ -41,7 +41,8 @@ export default function KnoedelExhibition({ onBack }) {
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = old; };
   }, [active]);
-const change = delta => { setActive(i => (i + delta + artworks.length) % artworks.length); setZoom(1); };
+
+  const change = delta => { setActive(i => (i + delta + artworks.length) % artworks.length); setZoom(1); };
   return (
     <main className="kp-exhibition">
       <style>{styles}</style>
@@ -119,7 +120,7 @@ try {
    const line=mesh(new THREE.BoxGeometry(len,.12,.33),gold,R*Math.sin(a),.12,R*Math.cos(a));line.rotation.y=a;
    const cornice=mesh(new THREE.BoxGeometry(len,.18,.42),gold,R*Math.sin(a),4.78,R*Math.cos(a));cornice.rotation.y=a;
  }
- // Elegant slim pillars placed BETWEEN the paintings, leaving the title wall clear.
+  // Elegant slim pillars placed BETWEEN the paintings, leaving the title wall clear.
  const pillarAngles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
    .map(d => d * Math.PI / 180);
  pillarAngles.forEach((a) => {
@@ -147,14 +148,18 @@ try {
  });
  const crownRadius = .96, crownInnerRadius = .82;
  const crownBaseY = .70, crownLowEdgeY = 1.36;
- const crownTeeth = 5, crownSegments = 200;
+ const crownTeeth = 5, crownSegments = 240;
  const vertices = [], indices = [];
  const TAU = Math.PI * 2;
+ // Put all FIVE points across the FRONT half of the same continuous crown.
+ // Previously the five points were distributed all around the circle,
+ // which made only two or three visible from the entrance viewpoint.
  function upperEdge(angle) {
-   // Five smoothly connected triangular tips: every peak grows out of the band.
-   const phase = ((angle / TAU * crownTeeth + .25) % 1 + 1) % 1;
-   const rise = Math.pow(1 - 2 * Math.abs(phase - .5), 1.12);
-   return crownLowEdgeY + .69 * rise;
+   const frontAngle = Math.atan2(Math.sin(angle), Math.cos(angle));
+   if (Math.abs(frontAngle) > Math.PI / 2) return crownLowEdgeY;
+   const segment = (frontAngle + Math.PI / 2) / (Math.PI / crownTeeth);
+   const triangularRise = 1 - 2 * Math.abs((segment % 1) - .5);
+   return crownLowEdgeY + .69 * Math.pow(Math.max(0, triangularRise), 1.12);
  }
  for (let i=0; i<=crownSegments; i++) {
    const angle = TAU * i / crownSegments;
@@ -171,7 +176,7 @@ try {
      indices.push(k+a,k+b,k+c, k+a,k+c,k+d);
    }
  }
-const crownGeometry = new THREE.BufferGeometry();
+ const crownGeometry = new THREE.BufferGeometry();
  crownGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
  crownGeometry.setIndex(indices);crownGeometry.computeVertexNormals();
  mesh(crownGeometry,crownYellow);
@@ -181,7 +186,7 @@ const crownGeometry = new THREE.BufferGeometry();
  const upperBandTrim=mesh(new THREE.TorusGeometry(crownRadius,.038,12,100),crownHighlight,0,1.12,0);
  upperBandTrim.rotation.x=Math.PI/2;
  for(let j=0;j<crownTeeth;j++){
-   const peakAngle=TAU*(j+.25)/crownTeeth;
+   const peakAngle=-Math.PI/2+(j+.5)*Math.PI/crownTeeth;
    mesh(new THREE.SphereGeometry(.075,16,12),crownHighlight,
      crownRadius*Math.sin(peakAngle),crownLowEdgeY+.69,crownRadius*Math.cos(peakAngle));
  }
@@ -220,7 +225,7 @@ const crownGeometry = new THREE.BufferGeometry();
   },undefined,e=>console.warn('Bild fehlt:',art.src,e));
   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.76,.19),labelMaterial(index));plaque.position.set(0,-1.23,.25);g.add(plaque);
  });
- // Museum entrance panel toward the unoccupied angle.
+  // Museum entrance panel toward the unoccupied angle.
  const signC=document.createElement('canvas');signC.width=1024;signC.height=256;
  const ctx=signC.getContext('2d');ctx.fillStyle='#f6efdb';ctx.fillRect(0,0,1024,256);
  ctx.fillStyle='#547257';ctx.textAlign='center';ctx.font='73px Georgia';ctx.fillText('KNÖDELPRINZESSIN',512,109);
@@ -252,7 +257,7 @@ const crownGeometry = new THREE.BufferGeometry();
   if(keys.has('arrowright'))yaw-=.026*dt;
   orient();renderer.render(scene,camera);
  }
- requestAnimationFrame(animate);
+  requestAnimationFrame(animate);
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 } catch(err){document.getElementById('status').textContent='3D-Ausstellung konnte nicht geladen werden';document.getElementById('help').textContent='Bitte Internetverbindung prüfen und neu laden';console.error(err);}
 </script></body></html>`;
