@@ -29,7 +29,7 @@ export default function Galerie() {
 
   useEffect(() => {
     const next = {
-      opening: ["ready", 1400],
+      opening: ["entering", 1400],
       entering: ["lobby", 1250],
       roomOpening: ["adilia", 850],
     }[view];
