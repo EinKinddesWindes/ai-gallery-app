@@ -30,7 +30,7 @@ export default function Galerie() {
   useEffect(() => {
     const next = {
       opening: ["entering", 1400],
-      entering: ["lobby", 1250],
+      entering: ["lobby", 1800],
       roomOpening: ["adilia", 850],
     }[view];
     if (!next) return;
@@ -197,9 +197,23 @@ const styles = `
 .clara-glass-doors{position:absolute;left:45.7%;top:46.5%;width:26.3%;height:35.4%;perspective:650px;display:flex;pointer-events:none}
 .clara-glass-door{height:100%;width:50%;border:2px solid #b88e44;background:linear-gradient(112deg,#ffffff22,#eee9c427 45%,#fff5cd23);box-shadow:inset 0 0 14px #fff3bd44;transition:transform 1.35s cubic-bezier(.15,.78,.28,1)}
 .clara-door-left{transform-origin:0 50%;border-right:4px solid #c99f59}.clara-door-right{transform-origin:100% 50%;border-left:4px solid #c99f59}
-.clara-stage.opening .clara-door-left,.clara-stage.ready .clara-door-left{transform:perspective(650px) rotateY(-77deg)}
-.clara-stage.opening .clara-door-right,.clara-stage.ready .clara-door-right{transform:perspective(650px) rotateY(77deg)}
-.clara-stage.entering .clara-glass-doors{opacity:0;transition:opacity .3s}
+
+.clara-stage.opening .clara-door-left,
+.clara-stage.ready .clara-door-left,
+.clara-stage.entering .clara-door-left {
+  transform: perspective(650px) rotateY(-77deg);
+}
+
+.clara-stage.opening .clara-door-right,
+.clara-stage.ready .clara-door-right,
+.clara-stage.entering .clara-door-right {
+  transform: perspective(650px) rotateY(77deg);
+}
+
+.clara-stage.entering .clara-glass-doors {
+  opacity: 1;
+}
+
 .clara-entry-hit{position:absolute;left:43.7%;top:44%;width:29%;height:41%;background:transparent;border:0;cursor:pointer;display:flex;align-items:end;justify-content:center;padding-bottom:12px;transition:background .2s}
 .clara-entry-hit:hover,.clara-entry-hit:focus-visible{background:#fffad118;outline:2px solid #f6e5ad;outline-offset:-2px}
 .clara-entry-hit span,.clara-enter-button{font:600 clamp(12px,1.3vw,16px)/1.2 Arial,sans-serif;background:#254e3fe8;color:#fff4d8;border:1px solid #e8cb87;border-radius:36px;padding:10px 20px;box-shadow:0 5px 25px #0f251f77;white-space:nowrap}
