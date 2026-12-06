@@ -103,7 +103,7 @@ export default function Galerie() {
             <>
               <img src={EXTERIOR} className="clara-stage-photo" alt="Claras ART GALLERY mit geschlossenem Glaseingang" draggable="false" />
               {/* Die zweite Szene erscheint beim Hineingehen weich hinter dem Eingang. */}
-              {view === "entering" && <img src={LOBBY} className="clara-stage-photo clara-entering-lobby" alt="" aria-hidden="true" />}
+             
               <div className="clara-glass-doors" aria-hidden="true">
                 <span className="clara-glass-door clara-door-left" />
                 <span className="clara-glass-door clara-door-right" />
