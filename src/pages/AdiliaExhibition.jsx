@@ -39,8 +39,7 @@ const roomCards = [
   { title: "Ein Kind des Windes", sub: "In Vorbereitung" },
   { title: "Knödel Prinzessin", sub: "In Vorbereitung" },
   { title: "Wenn ein Stern fällt", sub: "In Vorbereitung" },
-];
-
+  ];
 const SECTIONS = Math.ceil(art.length / 4);
 
 export default function AdiliaExhibition({ onBack }) {
@@ -82,7 +81,7 @@ export default function AdiliaExhibition({ onBack }) {
   function changeSection(delta) {
     setSection((old) => Math.min(SECTIONS - 1, Math.max(0, old + delta)));
   }
-  function changeMobile(delta) {
+   function changeMobile(delta) {
     setMobileIndex((old) => Math.min(art.length - 1, Math.max(0, old + delta)));
   }
 
@@ -93,8 +92,8 @@ export default function AdiliaExhibition({ onBack }) {
     function onKey(e) {
       if (e.key === "Escape") closeArt();
       if (e.key === "ArrowLeft") moveLightbox(-1);
-      if (e.key === "ArrowRight") moveLightbox(1
-                                              
+      if (e.key === "ArrowRight") moveLightbox(1);
+
       }
     window.addEventListener("keydown", onKey);
     return () => {
@@ -146,7 +145,7 @@ export default function AdiliaExhibition({ onBack }) {
           </>
         ) : (
           <>
-            <div className="c3-desktop-room c3-immersive-wrapper">
+          <div className="c3-desktop-room c3-immersive-wrapper">
               <button type="button" className="c3-lobby-overlay" onClick={() => {if(onBack) onBack(); else setEntered(false);window.scrollTo({top:0,behavior:"smooth"});}}>← Zurück zur Galerie-Lobby</button>
               <iframe
                 ref={museumFrame}
@@ -169,7 +168,7 @@ export default function AdiliaExhibition({ onBack }) {
               </div>
             </div>
 
-          <div className="c3-end"><span aria-hidden="true">✦</span><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
+            <div className="c3-end"><span aria-hidden="true">✦</span><p>Mehr über das Bilderbuch erfahren</p><a href="https://amzn.eu/d/0g9argRH" target="_blank" rel="noopener noreferrer">Adilia bei Amazon ansehen ↗</a></div>
           </>
         )}
       </div>
@@ -202,16 +201,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:94%;white-space:nowrap;pointer-events:none;background:#fff9edeb;color:#354b3c;padding:11px 18px;border:1px solid #c9b99b;box-shadow:0 5px 16px #2222;letter-spacing:.3px}
 #status{position:fixed;left:20px;top:15px;background:#fff9edeb;padding:10px 14px;color:#425644;border:1px solid #d4caba}
 #move{position:fixed;right:13px;bottom:15px;display:grid;grid-template-columns:repeat(3,34px);gap:4px}
-#move button{background:#fffaefed;color:#365144;border:1px solid #bcb4a2;border-radius:6px;cursor:pointer;font-size:17px;padding:8px;min-width:42px;min-height:42px;touch-action:none}
+#move button{background:#fffaefed;color:#365144;border:1px solid #bcb4a2;border-radius:4px;cursor:pointer;font-size:15px;padding:8px}
 #move .fwd{grid-column:2}#move .left{grid-column:1;grid-row:2}#move .back{grid-column:2;grid-row:2}#move .right{grid-column:3;grid-row:2}
-@media (max-width:900px){#help{font-size:10px;bottom:68px;left:12px;transform:none;white-space:normal;max-width:calc(100% - 104px);padding:7px 9px}#status{left:10px;top:10px;font-size:10px;padding:7px 9px}#move{bottom:12px;right:9px;grid-template-columns:repeat(3,44px);gap:3px}#move button{min-width:44px;min-height:44px}}
+@media (max-width:900px){#help{font-size:11px;bottom:92px}#move{bottom:14px}}
 </style></head>
 <body><div id="status">ADILIA · 24 WERKE</div><div id="help">Maus ziehen: umsehen · W/A/S/D: bewegen · Bild anklicken: vergrößern</div>
 <div id="move"><button class="fwd" data-move="forward" aria-label="Vorwärts">↑</button><button class="left" data-move="left" aria-label="Links">←</button><button class="back" data-move="back" aria-label="Rückwärts">↓</button><button class="right" data-move="right" aria-label="Rechts">→</button></div>
 <script type="module">
 const artworks = ${pictures};
 const status = document.getElementById('status');
- if (window.innerWidth <= 900) document.getElementById('help').textContent = 'Mit dem Finger ziehen: umsehen · Pfeile: bewegen · Bild antippen: vergrößern';
  
  try {
  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
@@ -231,7 +229,7 @@ const status = document.getElementById('status');
  let yaw = 0, pitch = 0;
  function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}
  orient();
- const ambient = new THREE.HemisphereLight(0xfffaf0,0xaea189,2.1); scene.add(ambient);
+  const ambient = new THREE.HemisphereLight(0xfffaf0,0xaea189,2.1); scene.add(ambient);
  const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
  const wall=mat(0xece7dd),wood=mat(0xb69b77), trim=mat(0xfaf8f1),brass=mat(0xb5a076,.35);
  function box(w,h,d,x,y,z,m){const obj=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);obj.position.set(x,y,z);scene.add(obj);return obj;}
@@ -254,7 +252,7 @@ const status = document.getElementById('status');
  const lampMat=mat(0x3f403d,.2),lightRing=mat(0xe5d3aa,.3);
  for(let i=0;i<12;i++){
    const z=18.5-i*5.7;
-    for(const side of [-1,1]){
+   for(const side of [-1,1]){
     const lightX=side*4.3;
     const mount=box(.43,.11,.43,lightX,4.39,z,lampMat);
     const light=new THREE.SpotLight(0xffe6bd,55,11,Math.PI/5,.85,1.1);
@@ -262,7 +260,7 @@ const status = document.getElementById('status');
     scene.add(light,light.target);
    }
  }
- const artTargets=[];
+const artTargets=[];
  const loader=new THREE.TextureLoader();
  const darkFrame=mat(0x705632,.42),mount=mat(0xfffcf4);
  const plaqueCanvas=document.createElement('canvas');
@@ -450,7 +448,7 @@ const styles = `
  .c3-desktop-room{display:block}
  .c3-mobile-room{display:none}
  .c3-entered .c3-shell{padding:0}
- .c3-entered .c3-real3d-iframe{height:calc(100dvh - 155px);min-height:430px}
+ .c3-entered .c3-real3d-iframe{height:calc(100dvh - 155px);min-height:400px}
  .c3-lobby-overlay{top:8px;left:8px;padding:8px 10px;font-size:11px}
  .c3-mobile-wall{display:flex;align-items:center;justify-content:center;min-height:320px;padding:44px 25px 67px;border:10px solid #e5dfd1;background:radial-gradient(ellipse at 50% 20%,#fffdf4,#e7e0d0);box-shadow:inset 0 0 24px #9d8b7133,0 13px 0 #c6b79c}
  .c3-museum .c3-mobile-wall .c3-frame{max-width:650px;width:100%;padding:12px;border-width:9px}
