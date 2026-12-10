@@ -11,10 +11,15 @@ export default function SternExhibition({ onBack = () => {} }) {
   const frame = useRef(null);
   const [active, setActive] = useState(null);
   const [zoom, setZoom] = useState(1);
+  const [loadError, setLoadError] = useState("");
   const world = useMemo(() => makeWorld(WORKS), []);
   useEffect(() => {
     const listen = e => {
       if (e.source !== frame.current?.contentWindow || (e.origin !== "null" && e.origin !== window.location.origin)) return;
+      if (e.data?.type === "stern-error") {
+        setLoadError(e.data.message || "Die 3D-Galerie konnte nicht geladen werden.");
+        return;
+      }
       if (e.data?.type === "stern-open-art" && Number.isInteger(e.data.index) && e.data.index >= 0 && e.data.index < WORKS.length) {
         setActive(e.data.index);
         setZoom(1);
@@ -43,6 +48,7 @@ export default function SternExhibition({ onBack = () => {} }) {
       <section className="stern-stage" aria-label="Wenn ein Stern fällt – begehbare 3D-Galerie">
         <iframe ref={frame} className="stern-world" title="Wenn ein Stern fällt – Meer und Sternenlicht" srcDoc={world} sandbox="allow-scripts allow-same-origin" />
         <button className="stern-back" type="button" onClick={onBack}>← Zurück zur Galerie-Lobby</button>
+        {loadError && <p className="stern-load-error" role="alert">{loadError}</p>}
       </section>
       {active !== null && <div className="stern-modal" role="dialog" aria-modal="true" aria-label="Bild vergrößern" onClick={() => setActive(null)}>
         <header onClick={e => e.stopPropagation()}><span>WENN EIN STERN FÄLLT · {active + 1} / 42</span><button onClick={() => setActive(null)} aria-label="Schließen">Schließen ✕</button></header>
@@ -93,7 +99,7 @@ function makeWorld(works) {
     // Real curved wall, composed of independent flat pieces without protruding columns.
     const R=20.15, count=42;
     const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
-    const clickable=[];
+    const clickable=[]; let missing=0;
     for(let i=0;i<count;i++){
       const a=i/count*Math.PI*2, x=Math.sin(a)*R,z=Math.cos(a)*R;
       const wall=add(new THREE.BoxGeometry(2.98,5.25,.25),pale,x,2.6,z);wall.rotation.y=a;
@@ -110,6 +116,10 @@ function makeWorld(works) {
         const aspect=texture.image.width/texture.image.height,box=2.33/1.86;
         if(aspect>box)img.scale.y=box/aspect;else img.scale.x=aspect/box;
         img.userData.index=i;scene.add(img);clickable.push(img);
+      }, undefined, err => {
+        missing++;
+        document.getElementById('status').textContent = 'WENN EIN STERN FÄLLT · ' + (count-missing) + ' / ' + count + ' BILDER';
+        console.warn('Bild fehlt: ' + work.src, err);
       });
       const lamp=add(new THREE.SphereGeometry(.072,12,10),white,Math.sin(a)*19.65,4.12,Math.cos(a)*19.65);
       const plaque=add(new THREE.BoxGeometry(.53,.095,.07),gold,Math.sin(a)*19.81,1.56,Math.cos(a)*19.81);plaque.rotation.y=a;
@@ -126,7 +136,7 @@ function makeWorld(works) {
       const branch=add(new THREE.CylinderGeometry(.06,.13,1.9,8),bark,-.62+Math.sin(a)*.56,3.87,-1.32+Math.cos(a)*.48);
       branch.rotation.z=Math.sin(a)*.65;branch.rotation.x=Math.cos(a)*.6;
     }
-    for(let j=0;j<17;j++){
+for(let j=0;j<17;j++){
       const a=j*2.39996,r=.35+(j%5)*.37;
       const blob=add(new THREE.SphereGeometry(.92+(j%4)*.17,14,10),[leafA,leafB,leafC][j%3],-.62+Math.cos(a)*r,4.52+(j%4)*.14,-1.32+Math.sin(a)*r);
       blob.scale.set(1.3,.57,1.08);
@@ -214,14 +224,14 @@ function makeWorld(works) {
       renderer.render(scene,camera);
     }
     animate();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-  }catch(e){console.error(e);document.getElementById('error').style.display='block';}
+  }catch(e){console.error(e);document.getElementById('error').style.display='block';parent.postMessage({type:'stern-error',message:'Three.js konnte nicht gestartet werden. Bitte Internetverbindung und Browserkonsole prüfen.'},'*');}
   </script></body></html>`;
 }
-
 const styles = `
 .stern-exhibition{position:relative;background:#e6f0ee;min-height:calc(100vh - 110px)}
 .stern-stage{position:relative;height:min(780px,calc(100dvh - 112px));min-height:460px;overflow:hidden}
 .stern-world{display:block;width:100%;height:100%;border:0}
+.stern-load-error{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 22px;max-width:85%;color:#762a29;background:#fff9f3;border:1px solid #d5afa2;border-radius:12px;font:14px Arial,sans-serif}
 .stern-back{position:absolute;top:15px;left:16px;z-index:4;border:1px solid #d8d2c8;border-radius:40px;padding:12px 18px;color:#37546a;background:#fffdf4e9;cursor:pointer;font:13px Arial,sans-serif;box-shadow:0 3px 20px #1c425224}
 .stern-modal{position:fixed;z-index:99999;inset:0;background:#061b29f7;color:white;display:flex;flex-direction:column;font:14px Arial,sans-serif}
 .stern-modal header,.stern-modal footer{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -232,3 +242,4 @@ const styles = `
 .stern-modal footer div{display:flex;align-items:center;gap:12px}
 @media(max-width:640px){.stern-stage{height:calc(100dvh - 95px)}.stern-back{font-size:11px;padding:10px}.stern-modal header,.stern-modal footer{font-size:11px;padding:10px}}
 `;
+
