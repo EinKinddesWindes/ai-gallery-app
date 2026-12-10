@@ -70,7 +70,7 @@ export default function SternExhibition({ onBack = () => {} }) {
   );
 }
 
-function makeWorld(works, centerImages) {
+   function makeWorld(works, centerImages) {
   const data = JSON.stringify(works).replace(/</g, "\\u003c");
   const characters = JSON.stringify(centerImages).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>
@@ -91,12 +91,12 @@ function makeWorld(works, centerImages) {
     const renderer=new THREE.WebGLRenderer({antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.65;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
     document.body.prepend(renderer.domElement);
     const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.1,130);camera.position.set(0,1.8,13.7);camera.rotation.order='YXZ';
-     let yaw=0,pitch=0;const look=()=>{camera.rotation.y=yaw;camera.rotation.x=pitch;};look();
-    const amb=new THREE.HemisphereLight(0xfff9e9,0x6799ab,2.4);scene.add(amb);
-    const sun=new THREE.DirectionalLight(0xffead0,2.4);sun.position.set(-15,24,8);scene.add(sun);
+    let yaw=0,pitch=0;const look=()=>{camera.rotation.y=yaw;camera.rotation.x=pitch;};look();
+    const amb=new THREE.HemisphereLight(0xfff9e9,0x6799ab,1.35);scene.add(amb);
+    const sun=new THREE.DirectionalLight(0xffead0,1.45);sun.position.set(-15,24,8);scene.add(sun);
     const material=(c,opts={})=>new THREE.MeshStandardMaterial({color:c,roughness:.88,...opts});
     const sea=material(0x74b7c8,{metalness:.18,roughness:.34,side:THREE.DoubleSide}),pale=material(0xf4eee2),gold=material(0xe4bd73,{metalness:.38,roughness:.45}),wood=material(0xbaa486),green=material(0x9ec69c),sky=material(0xb7d2df),navy=material(0x12354d,{side:THREE.BackSide}),white=material(0xfff7dc,{emissive:0xffe6a2,emissiveIntensity:.3});
     function add(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;}
@@ -118,8 +118,8 @@ function makeWorld(works, centerImages) {
       const back=add(new THREE.PlaneGeometry(2.36,1.91),material(0xfbf9ee,{side:THREE.DoubleSide}),Math.sin(a)*19.848,2.78,Math.cos(a)*19.848);back.rotation.y=a+Math.PI;
       const work=artworks[i];
       loader.load(work.src,texture=>{
-        texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-        const img=new THREE.Mesh(new THREE.PlaneGeometry(2.33,1.86),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
+      texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+        const img=new THREE.Mesh(new THREE.PlaneGeometry(2.33,1.86),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false}));
         img.position.set(Math.sin(a)*19.782,2.78,Math.cos(a)*19.782);img.rotation.y=a+Math.PI;
         // contain, never crop a painting; the surrounding paper stays ivory.
         const aspect=texture.image.width/texture.image.height,box=2.33/1.86;
@@ -156,10 +156,13 @@ function makeWorld(works, centerImages) {
     function addStandee(src, x, z, height, label) {
       loader.load(src, texture => {
         texture.colorSpace=THREE.SRGBColorSpace;
+        texture.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+        texture.minFilter=THREE.LinearMipmapLinearFilter;
+        texture.magFilter=THREE.LinearFilter;
         const aspect=texture.image.width/texture.image.height;
         const mesh=add(
           new THREE.PlaneGeometry(height*aspect,height),
-          new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,depthWrite:false}),
+          new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:0.04,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}),
           x,.49+height/2,z
         );
         mesh.renderOrder=2;
@@ -176,7 +179,7 @@ function makeWorld(works, centerImages) {
       const a=i*2.39996,r=2.7+((i%5)*.36);
       const flower=add(new THREE.SphereGeometry(.055+(i%3)*.016,8,6),material(i%3?0xffe5a0:0xfff7dd,{emissive:0xffdc83,emissiveIntensity:.42}),Math.cos(a)*r,.56,Math.sin(a)*r);
     }
-     // Sea ripples are physical flat rings, not painted into the artworks.
+    // Sea ripples are physical flat rings, not painted into the artworks.
     const rippleMat=new THREE.MeshBasicMaterial({color:0xd9fcff,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false});
     for(let i=0;i<6;i++){const ring=add(new THREE.RingGeometry(5.6+i*.33,5.615+i*.33,100),rippleMat,0,-.033,0);ring.rotation.x=-Math.PI/2;}
     // Starry sky in a genuinely three-dimensional vaulted ceiling.
