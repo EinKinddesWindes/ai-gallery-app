@@ -3,6 +3,8 @@ import AdiliaExhibition from "./AdiliaExhibition";
 import ClaraEntranceDoors from "./ClaraEntranceDoors";
 import KnoedelExhibition from "./KnoedelExhibition";
 import WindExhibition from "./WindExhibition";
+import SternExhibition from "./SternExhibition";
+
 
 // Diese zwei Bilder sind schon im GitHub-Projekt vorhanden.
 const BASE = import.meta.env.BASE_URL;
@@ -99,7 +101,10 @@ export default function Galerie() {
   if (view === "wind") {
     return <WindExhibition onBack={() => go("lobby")} />;
   }
-
+  if (view === "stern") {
+    return <SternExhibition onBack={() => go("lobby")} />;
+  }
+  
   const isOutside = ["exterior", "opening", "ready", "entering"].includes(view);
   const isMoving = ["opening", "entering", "roomOpening"].includes(view);
 
