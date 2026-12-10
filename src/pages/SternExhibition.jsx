@@ -70,7 +70,7 @@ export default function SternExhibition({ onBack = () => {} }) {
   );
 }
 
-   function makeWorld(works, centerImages) {
+function makeWorld(works, centerImages) {
   const data = JSON.stringify(works).replace(/</g, "\\u003c");
   const characters = JSON.stringify(centerImages).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>
@@ -118,7 +118,7 @@ export default function SternExhibition({ onBack = () => {} }) {
       const back=add(new THREE.PlaneGeometry(2.36,1.91),material(0xfbf9ee,{side:THREE.DoubleSide}),Math.sin(a)*19.848,2.78,Math.cos(a)*19.848);back.rotation.y=a+Math.PI;
       const work=artworks[i];
       loader.load(work.src,texture=>{
-      texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+        texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
         const img=new THREE.Mesh(new THREE.PlaneGeometry(2.33,1.86),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false}));
         img.position.set(Math.sin(a)*19.782,2.78,Math.cos(a)*19.782);img.rotation.y=a+Math.PI;
         // contain, never crop a painting; the surrounding paper stays ivory.
@@ -145,7 +145,7 @@ export default function SternExhibition({ onBack = () => {} }) {
       const branch=add(new THREE.CylinderGeometry(.06,.13,1.9,8),bark,-.62+Math.sin(a)*.56,3.87,-1.32+Math.cos(a)*.48);
       branch.rotation.z=Math.sin(a)*.65;branch.rotation.x=Math.cos(a)*.6;
     }
-    for(let j=0;j<17;j++){
+   for(let j=0;j<17;j++){
       const a=j*2.39996,r=.35+(j%5)*.37;
       const blob=add(new THREE.SphereGeometry(.92+(j%4)*.17,14,10),[leafA,leafB,leafC][j%3],-.62+Math.cos(a)*r,4.52+(j%4)*.14,-1.32+Math.sin(a)*r);
       blob.scale.set(1.3,.57,1.08);
@@ -159,10 +159,22 @@ export default function SternExhibition({ onBack = () => {} }) {
         texture.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
         texture.minFilter=THREE.LinearMipmapLinearFilter;
         texture.magFilter=THREE.LinearFilter;
+        // Enhance local watercolor contrast before mapping to the 3D standee.
+        // This helps pale facial lines without changing the original PNG on GitHub.
+        const cv=document.createElement('canvas');
+        cv.width=texture.image.width;cv.height=texture.image.height;
+        const ctx=cv.getContext('2d',{willReadFrequently:false});
+        ctx.filter=label==='Blaue Vogelscheuche'?'contrast(1.37) saturate(1.30)':'contrast(1.18) saturate(1.14)';
+        ctx.drawImage(texture.image,0,0);
+        const enhanced=new THREE.CanvasTexture(cv);
+        enhanced.colorSpace=THREE.SRGBColorSpace;
+        enhanced.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+        enhanced.minFilter=THREE.LinearMipmapLinearFilter;
+        enhanced.magFilter=THREE.LinearFilter;
         const aspect=texture.image.width/texture.image.height;
         const mesh=add(
           new THREE.PlaneGeometry(height*aspect,height),
-          new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:0.04,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}),
+          new THREE.MeshBasicMaterial({map:enhanced,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,depthWrite:true,toneMapped:false}),
           x,.49+height/2,z
         );
         mesh.renderOrder=2;
@@ -172,9 +184,9 @@ export default function SternExhibition({ onBack = () => {} }) {
         document.getElementById('status').textContent='Figurenbild fehlt: '+label;
       });
     }
-    addStandee(characterImages.yellow,-1.7,1.35,2.7,'Gelbe Vogelscheuche');
-    addStandee(characterImages.blue,1.5,1.20,2.7,'Blaue Vogelscheuche');
-    addStandee(characterImages.turtle,2.7,3.0,1.35,'Schildkröte');
+    addStandee(characterImages.yellow,-2.05,2.15,3.35,'Gelbe Vogelscheuche');
+    addStandee(characterImages.blue,1.55,2.25,3.45,'Blaue Vogelscheuche');
+    addStandee(characterImages.turtle,3.20,3.25,1.38,'Schildkröte');
     for(let i=0;i<38;i++){
       const a=i*2.39996,r=2.7+((i%5)*.36);
       const flower=add(new THREE.SphereGeometry(.055+(i%3)*.016,8,6),material(i%3?0xffe5a0:0xfff7dd,{emissive:0xffdc83,emissiveIntensity:.42}),Math.cos(a)*r,.56,Math.sin(a)*r);
@@ -208,6 +220,55 @@ export default function SternExhibition({ onBack = () => {} }) {
       hanging.push(star);
       add(new THREE.CylinderGeometry(.008,.008,1.2,6),material(0xc7d7e5,{transparent:true,opacity:.48}),x,y+.75,z);
     }
+    // Gentle glowing shooting stars cross the upper sky, with soft luminous trails.
+    // Entirely procedural: no new image files or libraries required.
+    const glowCanvas=document.createElement('canvas');glowCanvas.width=128;glowCanvas.height=128;
+    const gc=glowCanvas.getContext('2d');
+    const grad=gc.createRadialGradient(64,64,1,64,64,64);
+    grad.addColorStop(0,'rgba(255,255,255,1)');
+    grad.addColorStop(.10,'rgba(255,248,207,.98)');
+    grad.addColorStop(.26,'rgba(255,228,151,.56)');
+    grad.addColorStop(.56,'rgba(162,213,255,.15)');
+    grad.addColorStop(1,'rgba(162,213,255,0)');
+    gc.fillStyle=grad;gc.fillRect(0,0,128,128);
+    const glowTexture=new THREE.CanvasTexture(glowCanvas);
+    const glowMaterial=new THREE.SpriteMaterial({map:glowTexture,color:0xfff6d5,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,toneMapped:false});
+    const shootingStars=[];
+    for(let i=0;i<5;i++){
+      const head=new THREE.Sprite(glowMaterial.clone());head.scale.set(1.5,1.5,1);
+      head.renderOrder=10;scene.add(head);
+      const trail=[];
+      for(let j=0;j<12;j++){
+        const part=new THREE.Sprite(glowMaterial.clone());
+        const sz=.53*(1-j/12);part.scale.set(sz,sz,1);
+        part.material.opacity=.58*(1-j/12);
+        part.renderOrder=9;scene.add(part);trail.push(part);
+      }
+      shootingStars.push({head,trail,offset:i*2.7,cycle:13.5,phase:i*2.39996});
+    }
+    function moveShootingStars(t){
+      shootingStars.forEach(s=>{
+        const u=((t+s.offset)%s.cycle)/s.cycle;
+        const visible=u<.29;
+        s.head.visible=visible;s.trail.forEach(q=>q.visible=visible);
+        if(!visible)return;
+        const progress=u/.29;
+        const a=s.phase;
+        const startX=Math.sin(a)*8.0-6;
+        const startZ=-6.0+Math.cos(a)*5;
+        const x=startX+progress*9.5;
+        const y=12.1-progress*3.1;
+        const z=startZ+progress*3.0;
+        const fade=Math.min(1,progress*9,(1-progress)*8);
+        s.head.position.set(x,y,z);
+        s.head.material.opacity=fade*.9;
+        s.trail.forEach((q,j)=>{
+          const delay=(j+1)*.025;
+          q.position.set(x-delay*9.5,y+delay*3.1,z-delay*3.0);
+          q.material.opacity=fade*.49*(1-j/12);
+        });
+      });
+    }
     // WASD, arrows, dragging to look, click a painting, touch buttons.
     const keys=new Set();let dragging=false,lx=0,ly=0,suppressClick=false;
     const down=e=>{if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase())){keys.add(e.key.toLowerCase());e.preventDefault();}};
@@ -227,9 +288,10 @@ export default function SternExhibition({ onBack = () => {} }) {
       }
       standees.forEach(s=>{s.rotation.y=Math.atan2(camera.position.x-s.position.x,camera.position.z-s.position.z);});
       hanging.forEach((s,i)=>{s.rotation.y+=.0025;s.position.y=8.3+(i%3)*.6+Math.sin(t*.8+i)*.13;});
+      moveShootingStars(t);
       renderer.render(scene,camera);
     }
-    animate();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+     animate();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
   }catch(e){console.error(e);document.getElementById('error').style.display='block';parent.postMessage({type:'stern-error',message:'Three.js konnte nicht gestartet werden. Bitte Internetverbindung und Browserkonsole prüfen.'},'*');}
   </script></body></html>`;
 }
