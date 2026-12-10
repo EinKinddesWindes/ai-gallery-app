@@ -14,7 +14,7 @@ const LOBBY = `${BASE}gallery/entrance/lobby.webp`;
 const ROOMS = [
   { id: "adilia", title: "Adilia", short: "24 Illustrationen", available: true },
   { id: "wind", title: "Das Kind des Windes", short: "29 Illustrationen", available: true },
-  { id: "stern", title: "Wenn ein Stern fällt", short: "In Vorbereitung", available: false },
+  { id: "stern", title: "Wenn ein Stern fällt", short: "42 Illustrationen", available: true },
   { id: "knoedel", title: "Knödelprinzessin", short: "23 Illustrationen", available: true },
 ];
 
