@@ -7,12 +7,19 @@ const WORKS = Array.from({ length: 42 }, (_, i) => ({
   title: `Wenn ein Stern fällt · Bild ${String(i + 1).padStart(2, "0")}`,
 }));
 
+// Separate transparent PNG cutouts used as 3D standees.
+const CENTER_IMAGES = {
+  yellow: `${BASE}gallery/stern/center/stern-yellow.png`,
+  blue: `${BASE}gallery/stern/center/stern-blue.png`,
+  turtle: `${BASE}gallery/stern/center/stern-turtle.png`,
+};
+
 export default function SternExhibition({ onBack = () => {} }) {
   const frame = useRef(null);
   const [active, setActive] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [loadError, setLoadError] = useState("");
-  const world = useMemo(() => makeWorld(WORKS), []);
+  const world = useMemo(() => makeWorld(WORKS, CENTER_IMAGES), []);
   useEffect(() => {
     const listen = e => {
       if (e.source !== frame.current?.contentWindow || (e.origin !== "null" && e.origin !== window.location.origin)) return;
@@ -63,8 +70,9 @@ export default function SternExhibition({ onBack = () => {} }) {
   );
 }
 
-function makeWorld(works) {
+function makeWorld(works, centerImages) {
   const data = JSON.stringify(works).replace(/</g, "\\u003c");
+  const characters = JSON.stringify(centerImages).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>
   html,body{height:100%;margin:0;overflow:hidden;background:#d9e8e7;font:12px Arial,sans-serif}
   canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -76,6 +84,7 @@ function makeWorld(works) {
   </style></head><body><div id="status">WENN EIN STERN FÄLLT · 42 BILDER</div><div id="hint">Maus ziehen: umsehen · W/A/S/D: bewegen · Bild anklicken: vergrößern</div><div id="ctrl"><button class="f" data-key="w">↑</button><button class="l" data-key="a">←</button><button class="b" data-key="s">↓</button><button class="r" data-key="d">→</button></div><div id="error">Die 3D-Szene konnte nicht geladen werden. Bitte Internetverbindung prüfen.</div>
   <script type="module">
   const artworks = ${data};
+  const characterImages = ${characters};
   try {
     const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
     const scene = new THREE.Scene();scene.background=new THREE.Color(0xd8e8ec);
@@ -85,7 +94,7 @@ function makeWorld(works) {
     renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.65;
     document.body.prepend(renderer.domElement);
     const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.1,130);camera.position.set(0,1.8,13.7);camera.rotation.order='YXZ';
-    let yaw=0,pitch=0;const look=()=>{camera.rotation.y=yaw;camera.rotation.x=pitch;};look();
+     let yaw=0,pitch=0;const look=()=>{camera.rotation.y=yaw;camera.rotation.x=pitch;};look();
     const amb=new THREE.HemisphereLight(0xfff9e9,0x6799ab,2.4);scene.add(amb);
     const sun=new THREE.DirectionalLight(0xffead0,2.4);sun.position.set(-15,24,8);scene.add(sun);
     const material=(c,opts={})=>new THREE.MeshStandardMaterial({color:c,roughness:.88,...opts});
@@ -136,45 +145,38 @@ function makeWorld(works) {
       const branch=add(new THREE.CylinderGeometry(.06,.13,1.9,8),bark,-.62+Math.sin(a)*.56,3.87,-1.32+Math.cos(a)*.48);
       branch.rotation.z=Math.sin(a)*.65;branch.rotation.x=Math.cos(a)*.6;
     }
-for(let j=0;j<17;j++){
+    for(let j=0;j<17;j++){
       const a=j*2.39996,r=.35+(j%5)*.37;
       const blob=add(new THREE.SphereGeometry(.92+(j%4)*.17,14,10),[leafA,leafB,leafC][j%3],-.62+Math.cos(a)*r,4.52+(j%4)*.14,-1.32+Math.sin(a)*r);
       blob.scale.set(1.3,.57,1.08);
     }
-    // Two seated scarecrow friends: yellow dress, blue dungarees, hats and soft faces.
-    function sittingFriend(x,z,dress,hat,skin,skirt){
-      const g=new THREE.Group();g.position.set(x,.67,z);g.rotation.y=-.16;scene.add(g);
-      const fabric=material(dress), straw=material(0xe4caa2), face=material(skin);
-      const body=add(skirt?new THREE.ConeGeometry(.60,1.07,16):new THREE.BoxGeometry(.78,1.05,.40),fabric,0,.92,0,g);
-      if(skirt)body.rotation.z=.05;
-      // Legs extend forwards and are bent at the knees, visibly seated.
-      for(const side of [-1,1]){
-        const leg=add(new THREE.CylinderGeometry(.13,.14,.67,10),fabric,side*.26,.25,.38,g);leg.rotation.x=1.08;
-        const shoe=add(new THREE.SphereGeometry(.19,10,8),material(skirt?0x62845a:0x507e83),side*.26,.08,.82,g);shoe.scale.z=1.65;
-        const arm=add(new THREE.CylinderGeometry(.095,.12,.58,9),material(skirt?0xffdc86:0xe9e9d8),side*.52,.91,.08,g);arm.rotation.z=side*1.03;
-        add(new THREE.SphereGeometry(.11,10,8),face,side*.79,.73,.11,g);
-      }
-      add(new THREE.SphereGeometry(.33,16,12),face,0,1.67,0,g);
-      for(let j=0;j<8;j++){const a=j*Math.PI/4;const lock=add(new THREE.CylinderGeometry(.025,.055,.37,5),straw,Math.cos(a)*.33,1.58,Math.sin(a)*.16,g);lock.rotation.z=Math.cos(a)*.4;}
-      add(new THREE.CylinderGeometry(.27,.29,.26,16),material(hat),0,2.01,0,g);
-      add(new THREE.CylinderGeometry(.48,.48,.055,18),material(hat),0,1.91,0,g);
-      // Eyes and gentle smile, on the face visible from entry side.
-      for(const xx of [-.11,.11])add(new THREE.SphereGeometry(.019,8,7),material(0x5c594e),xx,1.69,.303,g);
-      const smile=add(new THREE.TorusGeometry(.09,.013,6,16,Math.PI),material(0x8c6b5c),0,1.59,.316,g);smile.rotation.z=Math.PI;
+    // Original storybook illustrations as independent, transparent PNG standees.
+    // These are flat, but turn gently towards the visitor so they remain visible.
+    const standees=[];
+    function addStandee(src, x, z, height, label) {
+      loader.load(src, texture => {
+        texture.colorSpace=THREE.SRGBColorSpace;
+        const aspect=texture.image.width/texture.image.height;
+        const mesh=add(
+          new THREE.PlaneGeometry(height*aspect,height),
+          new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,depthWrite:false}),
+          x,.49+height/2,z
+        );
+        mesh.renderOrder=2;
+        standees.push(mesh);
+      }, undefined, err => {
+        console.warn('Character image missing: '+src,err);
+        document.getElementById('status').textContent='Figurenbild fehlt: '+label;
+      });
     }
-    sittingFriend(-1.6,1.25,0xc0e2e8,0x468f95,0xffe7cb,false);
-    sittingFriend(1.38,1.20,0xffdb62,0xf5c963,0xffe2c2,true);
-    // Low shell, head, flippers – a separate 3D turtle beside the friends.
-    const turtleShell=add(new THREE.SphereGeometry(.66,20,12),material(0x8fae93),2.6,.72,-.34);turtleShell.scale.set(1,.5,.75);
-    add(new THREE.SphereGeometry(.22,14,10),material(0xb0c3a0),3.29,.70,-.34);
-    for(const dx of [-.42,.42])for(const dz of [-.32,.32]){
-      const fin=add(new THREE.SphereGeometry(.20,10,8),material(0xa8c39b),2.6+dx,.51,-.34+dz);fin.scale.set(1.2,.35,.72);
-    }
+    addStandee(characterImages.yellow,-1.7,1.35,2.7,'Gelbe Vogelscheuche');
+    addStandee(characterImages.blue,1.5,1.20,2.7,'Blaue Vogelscheuche');
+    addStandee(characterImages.turtle,2.7,3.0,1.35,'Schildkröte');
     for(let i=0;i<38;i++){
       const a=i*2.39996,r=2.7+((i%5)*.36);
       const flower=add(new THREE.SphereGeometry(.055+(i%3)*.016,8,6),material(i%3?0xffe5a0:0xfff7dd,{emissive:0xffdc83,emissiveIntensity:.42}),Math.cos(a)*r,.56,Math.sin(a)*r);
     }
-    // Sea ripples are physical flat rings, not painted into the artworks.
+     // Sea ripples are physical flat rings, not painted into the artworks.
     const rippleMat=new THREE.MeshBasicMaterial({color:0xd9fcff,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false});
     for(let i=0;i<6;i++){const ring=add(new THREE.RingGeometry(5.6+i*.33,5.615+i*.33,100),rippleMat,0,-.033,0);ring.rotation.x=-Math.PI/2;}
     // Starry sky in a genuinely three-dimensional vaulted ceiling.
@@ -220,6 +222,7 @@ for(let j=0;j<17;j++){
       if(speed||side){const nx=camera.position.x+(-Math.sin(yaw)*speed+Math.cos(yaw)*side)*step,nz=camera.position.z+(-Math.cos(yaw)*speed-Math.sin(yaw)*side)*step;
         const rad=Math.hypot(nx,nz);if(rad<18.5&&rad>5.65){camera.position.x=nx;camera.position.z=nz;}
       }
+      standees.forEach(s=>{s.rotation.y=Math.atan2(camera.position.x-s.position.x,camera.position.z-s.position.z);});
       hanging.forEach((s,i)=>{s.rotation.y+=.0025;s.position.y=8.3+(i%3)*.6+Math.sin(t*.8+i)*.13;});
       renderer.render(scene,camera);
     }
@@ -227,6 +230,7 @@ for(let j=0;j<17;j++){
   }catch(e){console.error(e);document.getElementById('error').style.display='block';parent.postMessage({type:'stern-error',message:'Three.js konnte nicht gestartet werden. Bitte Internetverbindung und Browserkonsole prüfen.'},'*');}
   </script></body></html>`;
 }
+
 const styles = `
 .stern-exhibition{position:relative;background:#e6f0ee;min-height:calc(100vh - 110px)}
 .stern-stage{position:relative;height:min(780px,calc(100dvh - 112px));min-height:460px;overflow:hidden}
@@ -242,4 +246,3 @@ const styles = `
 .stern-modal footer div{display:flex;align-items:center;gap:12px}
 @media(max-width:640px){.stern-stage{height:calc(100dvh - 95px)}.stern-back{font-size:11px;padding:10px}.stern-modal header,.stern-modal footer{font-size:11px;padding:10px}}
 `;
-
