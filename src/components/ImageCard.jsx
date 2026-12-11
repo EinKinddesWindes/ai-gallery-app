@@ -65,15 +65,6 @@ export default function ImageCard({ item, onClick }) {
           {item.title}
         </div>
 
-        <div
-          style={{
-            fontSize: 13,
-            color: "#888",
-            marginTop: 5,
-          }}
-        >
-          {item.book}
-        </div>
       </div>
     </button>
   );
