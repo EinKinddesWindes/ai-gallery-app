@@ -35,18 +35,18 @@ export default function Gallery({ items, filter, query, onSelect }) {
       <style>{`
         .gallery-grid {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 24px;
-          max-width: 1200px;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 30px;
+          max-width: 1300px;
           margin: 0 auto;
-          padding: 0 32px;
+          padding: 0 24px;
           box-sizing: border-box;
         }
 
         @media (max-width: 900px) {
           .gallery-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
+            gap: 24px;
             padding: 0 20px;
           }
         }
