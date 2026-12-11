@@ -24,7 +24,7 @@ export default function ImageCard({ item, onClick }) {
       <div
         style={{
           width: "100%",
-          height: auto,
+          height: "auto",
           overflow: "visible",
           background: "#f5f5f1",
         }}
