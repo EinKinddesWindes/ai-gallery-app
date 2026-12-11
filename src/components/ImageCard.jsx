@@ -40,8 +40,8 @@ export default function ImageCard({ item, onClick }) {
             maxWidth: "100%",
             objectFit: "contain",
             objectPosition: "center",
-            transition: "filter 0.3s ease",
-            filter: hovered ? "brightness(1.04)" : "none",
+            transition: "transform 0.5s ease",
+            transform: hovered ? "scale(1.06)" : "scale(1)",
           }}
         />
       </div>
