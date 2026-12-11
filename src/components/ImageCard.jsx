@@ -6,27 +6,35 @@ export default function ImageCard({ item, onClick }) {
 
   return (
     <button
+      type="button"
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
       style={{
         display: "block",
         width: "100%",
         textAlign: "left",
         border: "none",
-        borderRadius: "visible",
-        overflow: "hidden",
+        borderRadius: 0,
+        overflow: "visible",
         background: "transparent",
         cursor: "pointer",
         padding: 0,
+        position: "relative",
+        zIndex: hovered ? 2 : 1,
       }}
     >
       <div
         style={{
           width: "100%",
-          height: "auto",
-          overflow: "visible",
+          aspectRatio: "4 / 3",
           background: "#f5f5f1",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          overflow: "visible",
         }}
       >
         <img
@@ -36,12 +44,12 @@ export default function ImageCard({ item, onClick }) {
           style={{
             display: "block",
             width: "100%",
-            height: "auto",
-            maxWidth: "100%",
+            height: "100%",
             objectFit: "contain",
             objectPosition: "center",
-            transition: "transform 0.5s ease",
             transform: hovered ? "scale(1.06)" : "scale(1)",
+            transition: "transform 0.5s ease",
+            transformOrigin: "center",
           }}
         />
       </div>
