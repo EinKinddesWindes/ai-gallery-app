@@ -27,6 +27,9 @@ export default function ImageCard({ item, onClick }) {
           height: 280,
           overflow: "hidden",
           background: "#f5f5f1",
+           display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
         }}
       >
         <img
