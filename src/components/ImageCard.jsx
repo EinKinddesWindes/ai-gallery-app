@@ -14,7 +14,7 @@ export default function ImageCard({ item, onClick }) {
         width: "100%",
         textAlign: "left",
         border: "none",
-        borderRadius: 0,
+        borderRadius: "visible",
         overflow: "hidden",
         background: "transparent",
         cursor: "pointer",
@@ -24,12 +24,9 @@ export default function ImageCard({ item, onClick }) {
       <div
         style={{
           width: "100%",
-          height: 280,
-          overflow: "hidden",
+          height: auto,
+          overflow: "visible",
           background: "#f5f5f1",
-           display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
         }}
       >
         <img
@@ -37,12 +34,14 @@ export default function ImageCard({ item, onClick }) {
           alt={item.title}
           loading="lazy"
           style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
             display: "block",
-            transform: hovered ? "scale(1.06)" : "scale(1)",
-            transition: "transform 0.5s ease",
+            width: "100%",
+            height: "auto",
+            maxWidth: "100%",
+            objectFit: "contain",
+            objectPosition: "center",
+            transition: "filter 0.3s ease",
+            filter: hovered ? "brightness(1.04)" : "none",
           }}
         />
       </div>
