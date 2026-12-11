@@ -15,7 +15,7 @@ export default function ImageCard({ item, onClick }) {
       style={{
         display: "block",
         width: "100%",
-        textAlign: "left",
+        textAlign: "center",
         border: "none",
         borderRadius: 0,
         overflow: "visible",
