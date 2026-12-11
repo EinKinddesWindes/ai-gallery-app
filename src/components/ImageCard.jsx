@@ -44,7 +44,7 @@ export default function ImageCard({ item, onClick }) {
           style={{
             display: "block",
             width: "100%",
-            height: "100%",
+            height: "auto",
             objectFit: "contain",
             objectPosition: "center",
             transform: hovered ? "scale(1.06)" : "scale(1)",
