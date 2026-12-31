@@ -7,7 +7,8 @@ export const images = [
     book: "Adilia",
     title: "Adilia",
     year: "2024",
-    description: "Kinderbuchillustration",
+    description:
+      "Ein Bilderbuch mit handgemalten Aquarellillustrationen – eine stille, poetische Geschichte für Kinder, erzählt in Bildern voller Fantasie.",
     src: `${BASE}images/adilia-01.jpg`,
     tools: ["Midjourney", "InDesign"],
     links: {
@@ -20,7 +21,8 @@ export const images = [
     book: "Ein Kind des Windes",
     title: "Ein Kind des Windes",
     year: "2025",
-    description: "Kinderbuchillustration",
+    description:
+      "Ein Kinderbuch, dessen Illustrationen mit künstlicher Intelligenz entstanden sind – ein Ausgangspunkt für die Auseinandersetzung mit KI und kreativen Prozessen.",
     src: `${BASE}images/wind-01.jpg`,
     tools: ["Midjourney", "Deevid", "CapCut"],
     links: {
@@ -33,7 +35,8 @@ export const images = [
     book: "Knödel Prinzessin",
     title: "Knödel Prinzessin",
     year: "2024",
-    description: "Kinderbuchillustration",
+    description:
+      "Ein fröhliches Bilderbuch mit digitalen Illustrationen, die auf dem iPad entstanden sind – Farben, Formen und Bildkompositionen aus einem digitalen Gestaltungsprozess.",
     src: `${BASE}images/knoedel-01.jpg`,
     tools: ["Midjourney", "Procreate", "InDesign"],
     links: {
@@ -46,7 +49,8 @@ export const images = [
     book: "Wenn ein Stern fällt",
     title: "Wenn ein Stern fällt",
     year: "",
-    description: "Veröffentlichung in Vorbereitung",
+    description:
+      "Ein neues Bilderbuch ist in Vorbereitung – eine Geschichte von Meer, Sternenlicht und Vogelscheuchen.",
     src: `${BASE}images/stern-01.png`,
     tools: [],
     links: {
