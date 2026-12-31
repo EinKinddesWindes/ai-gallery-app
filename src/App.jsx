@@ -298,7 +298,7 @@ export default function App() {
             <div style={{ fontSize: 15, opacity: 0.9, marginBottom: 20 }}>Hilf der Vogelscheuche, in 60 Sekunden so viele Sterne wie möglich mit ihrem Netz zu fangen.</div>
             <span style={{ display: "inline-block", padding: "11px 26px", borderRadius: 999, background: "#f4c95d", color: "#3a2c00", fontWeight: 700 }}>Spiel beginnen</span>
           </a>
-        </section>
+        <a href="https://muse.ai/s/soweon-namu-geim-jeojang-beojeon-cz7axmcxsm12xw/CeTE8zl1LRRFB4_IyQYDpWLlV2-IkQE-qHTnrCaeu20" style={{ display: "inline-block", maxWidth: 420, width: "100%", marginTop: 24, padding: "34px 28px", borderRadius: 24, background: "linear-gradient(160deg, #214d3b, #3a7a5a)", color: "#fff8e1", textDecoration: "none", boxShadow: "0 12px 32px rgba(33,77,59,.35)", boxSizing: "border-box" }}><div style={{ fontSize: 44, marginBottom: 10 }}>✦</div><div style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Der Wunschbaum</div><div style={{ fontSize: 15, opacity: 0.9, marginBottom: 20 }}>Schreibe deinen Wunsch auf einen Stern und hänge ihn in die Zweige des Wunschbaums.</div><span style={{ display: "inline-block", padding: "11px 26px", borderRadius: 999, background: "#f4c95d", color: "#3a2c00", fontWeight: 700 }}>Spiel beginnen</span></a></section>
       )}
       {/* ABOUT */}
       {page === "ueber-mich" && <About />}
