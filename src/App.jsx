@@ -291,7 +291,6 @@ export default function App() {
       {/* SPIELEN */}
       {page === "spielen" && (
         <section style={{ maxWidth: 900, margin: "0 auto", padding: "48px 32px 70px", boxSizing: "border-box", textAlign: "center" }}>
-          <h1 style={{ color: "#214d3b", fontSize: 34, margin: "0 0 12px" }}>Spielen</h1>
           <p style={{ color: "#555", fontSize: 16, margin: "0 0 36px" }}>Kleine Spiele zu meinen Märchen – einfach anklicken und losspielen.</p>
           <a href="spiel/" style={{ display: "inline-block", maxWidth: 420, width: "100%", padding: "34px 28px", borderRadius: 24, background: "linear-gradient(160deg, #1d2b4f, #3a4a7a)", color: "#fff8e1", textDecoration: "none", boxShadow: "0 12px 32px rgba(29,43,79,.35)", boxSizing: "border-box" }}>
             <div style={{ fontSize: 44, marginBottom: 10 }}>✦</div>
