@@ -65,3 +65,54 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+/* Mobile navigation */
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .site-nav {
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    overflow-x: visible !important;
+    padding: 16px 20px !important;
+    box-sizing: border-box;
+  }
+
+  .site-brand {
+    min-width: 0;
+  }
+
+  .nav-toggle {
+    display: block;
+    border: 1px solid #214d3b;
+    background: transparent;
+    color: #214d3b;
+    font-size: 22px;
+    line-height: 1;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .nav-links {
+    display: none !important;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    padding-top: 8px;
+  }
+
+  .nav-links.open {
+    display: flex !important;
+  }
+
+  .nav-links button {
+    width: 100%;
+    text-align: left;
+    padding: 10px 4px !important;
+  }
+}

@@ -69,6 +69,7 @@ export default function App() {
   const [filter, setFilter] = useState("Alle");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Synchronize page when hash changes
   useEffect(() => {
@@ -88,6 +89,7 @@ export default function App() {
   }, []);
 
   function navigate(id) {
+    setMenuOpen(false);
     window.location.hash = `/${id}`;
     setPage(id);
     setSelected(null);
@@ -108,6 +110,7 @@ export default function App() {
     >
       {/* NAVIGATION */}
       <nav
+        className="site-nav"
         style={{
           display: "flex",
           flexWrap: "nowrap",
@@ -120,6 +123,7 @@ export default function App() {
         }}
       >
         <div
+          className="site-brand"
           style={{
             display: "flex",
             alignItems: "center",
@@ -142,7 +146,17 @@ export default function App() {
           </span>
         </div>
 
+        <button
+          className="nav-toggle"
+          aria-label="Menü öffnen oder schließen"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          ☰
+        </button>
+
         <div
+          className={`nav-links${menuOpen ? " open" : ""}`}
           style={{
             display: "flex",
             alignItems: "center",
