@@ -292,13 +292,13 @@ export default function App() {
       {page === "spielen" && (
         <section style={{ maxWidth: 900, margin: "0 auto", padding: "48px 32px 70px", boxSizing: "border-box", textAlign: "center" }}>
           <p style={{ color: "#555", fontSize: 16, margin: "0 0 36px" }}>Kleine Spiele zu meinen Märchen – einfach anklicken und losspielen.</p>
-          <a href="spiel/" style={{ display: "inline-block", maxWidth: 420, width: "100%", padding: "34px 28px", borderRadius: 24, background: "linear-gradient(160deg, #1d2b4f, #3a4a7a)", color: "#fff8e1", textDecoration: "none", boxShadow: "0 12px 32px rgba(29,43,79,.35)", boxSizing: "border-box" }}>
-            <div style={{ fontSize: 44, marginBottom: 10 }}>✦</div>
-            <div style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Die Vogelscheuche fängt Sterne</div>
-            <div style={{ fontSize: 15, opacity: 0.9, marginBottom: 20 }}>Hilf der Vogelscheuche, in 60 Sekunden so viele Sterne wie möglich mit ihrem Netz zu fangen.</div>
-            <span style={{ display: "inline-block", padding: "11px 26px", borderRadius: 999, background: "#f4c95d", color: "#3a2c00", fontWeight: 700 }}>Spiel beginnen</span>
+          <a href="spiel/" style={{ display: "block", maxWidth: 420, width: "100%", margin: "0 auto", borderRadius: 24, overflow: "hidden", border: "3px solid #d4af37", boxSizing: "border-box", lineHeight: 0 }}><img src="spielen/card-sterne.jpg" alt="Die Vogelscheuche fängt Sterne – Spiel beginnen" style={{ width: "100%", height: "auto", display: "block", borderRadius: 21 }} />
+            
+            
+            
+            
           </a>
-        <a href="https://muse.ai/s/soweon-namu-geim-jeojang-beojeon-cz7axmcxsm12xw/CeTE8zl1LRRFB4_IyQYDpWLlV2-IkQE-qHTnrCaeu20" style={{ display: "inline-block", maxWidth: 420, width: "100%", marginTop: 24, padding: "34px 28px", borderRadius: 24, background: "linear-gradient(160deg, #214d3b, #3a7a5a)", color: "#fff8e1", textDecoration: "none", boxShadow: "0 12px 32px rgba(33,77,59,.35)", boxSizing: "border-box" }}><div style={{ fontSize: 44, marginBottom: 10 }}>✦</div><div style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Der Wunschbaum</div><div style={{ fontSize: 15, opacity: 0.9, marginBottom: 20 }}>Schreibe deinen Wunsch auf einen Stern und hänge ihn in die Zweige des Wunschbaums.</div><span style={{ display: "inline-block", padding: "11px 26px", borderRadius: 999, background: "#f4c95d", color: "#3a2c00", fontWeight: 700 }}>Spiel beginnen</span></a></section>
+        <a href="https://muse.ai/s/soweon-namu-geim-jeojang-beojeon-cz7axmcxsm12xw/CeTE8zl1LRRFB4_IyQYDpWLlV2-IkQE-qHTnrCaeu20" target="_blank" rel="noreferrer" style={{ display: "block", maxWidth: 420, width: "100%", margin: "24px auto 0", borderRadius: 24, overflow: "hidden", border: "3px solid #d4af37", boxSizing: "border-box", lineHeight: 0 }}><img src="spielen/card-wunschbaum.jpg" alt="Der Wunschbaum – Spiel beginnen" style={{ width: "100%", height: "auto", display: "block", borderRadius: 21 }} /></a></section>
       )}
       {/* ABOUT */}
       {page === "ueber-mich" && <About />}
