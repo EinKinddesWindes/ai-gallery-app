@@ -44,6 +44,18 @@ export default function Contact() {
         an einer Zusammenarbeit? Schreiben Sie mir gerne.
       </p>
 
+      <p style={{ lineHeight: 1.8 }}>
+        Sie finden mich auch auf{" "}
+        <a href="https://www.instagram.com/clarasgeschenk" target="_blank" rel="noopener noreferrer" style={{ color: "#344e41", fontWeight: 600 }}>
+          Instagram @clarasgeschenk
+        </a>{" "}
+        und in meinem{" "}
+        <a href="https://clarasgeschenk.etsy.com" target="_blank" rel="noopener noreferrer" style={{ color: "#344e41", fontWeight: 600 }}>
+          Etsy Shop
+        </a>
+        .
+      </p>
+
       <form onSubmit={handleSubmit} style={{
         display: "grid",
         gap: 15

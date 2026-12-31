@@ -60,6 +60,32 @@ export default function Footer() {
               alignItems: "center",
             }}
           >
+            <a
+              href="https://www.instagram.com/clarasgeschenk"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: "#ffffff",
+                textDecoration: "none",
+                fontSize: "13px",
+                fontWeight: 600,
+              }}
+            >
+              Instagram @clarasgeschenk
+            </a>
+            <a
+              href="https://clarasgeschenk.etsy.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: "#ffffff",
+                textDecoration: "none",
+                fontSize: "13px",
+                fontWeight: 600,
+              }}
+            >
+              Etsy Shop
+            </a>
             {links.map((link) => (
               <a
                 key={link.id}

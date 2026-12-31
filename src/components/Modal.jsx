@@ -91,6 +91,20 @@ export default function Modal({ item, onClose }) {
             </p>
           )}
 
+          {item.description && (
+            <p
+              style={{
+                color: "#555",
+                lineHeight: 1.7,
+                maxWidth: 560,
+                margin: "0 auto 20px",
+                fontSize: 15,
+              }}
+            >
+              {item.description}
+            </p>
+          )}
+
           {!item.year && (
             <p style={{ color: "#777", margin: "0 0 20px" }}>
               Veröffentlichung in Vorbereitung
