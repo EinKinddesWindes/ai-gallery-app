@@ -298,7 +298,7 @@ export default function App() {
             
             
           </a>
-        <a href="https://muse.ai/s/soweon-namu-geim-jeojang-beojeon-cz7axmcxsm12xw/CeTE8zl1LRRFB4_IyQYDpWLlV2-IkQE-qHTnrCaeu20" target="_blank" rel="noreferrer" style={{ display: "block", maxWidth: 420, width: "100%", margin: "24px auto 0", borderRadius: 24, overflow: "hidden", border: "3px solid #d4af37", boxSizing: "border-box", lineHeight: 0 }}><img src="spielen/card-wunschbaum.jpg" alt="Der Wunschbaum – Spiel beginnen" style={{ width: "100%", height: "auto", display: "block", borderRadius: 21 }} /></a></section>
+        <a href="wunschbaum/" target="_blank" rel="noreferrer" style={{ display: "block", maxWidth: 420, width: "100%", margin: "24px auto 0", borderRadius: 24, overflow: "hidden", border: "3px solid #d4af37", boxSizing: "border-box", lineHeight: 0 }}><img src="spielen/card-wunschbaum.jpg" alt="Der Wunschbaum – Spiel beginnen" style={{ width: "100%", height: "auto", display: "block", borderRadius: 21 }} /></a></section>
       )}
       {/* ABOUT */}
       {page === "ueber-mich" && <About />}
