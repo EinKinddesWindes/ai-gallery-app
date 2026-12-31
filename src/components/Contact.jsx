@@ -11,6 +11,13 @@ export default function Contact() {
     const form = e.currentTarget;
     const data = new FormData(form);
 
+    // Spam-Schutz: einfache Rechenfrage, die nur Menschen beantworten
+    if (String(data.get("sicherheitsfrage") || "").trim() !== "5") {
+      setStatus("Bitte beantworten Sie die Sicherheitsfrage richtig: 2 + 3 = ?");
+      return;
+    }
+    data.delete("sicherheitsfrage");
+
     try {
       const response = await fetch(
         "https://formspree.io/f/moeerwrl",
@@ -80,6 +87,18 @@ export default function Contact() {
           required
           style={{ padding: 14, borderRadius: 8 }}
         />
+        {/* Honeypot: für Menschen unsichtbar, fängt Spam-Bots ab */}
+        <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
+        <label style={{ display: "grid", gap: 6, fontSize: 14, color: "#444" }}>
+          Sicherheitsfrage gegen Spam: 2 + 3 = ?
+          <input
+            name="sicherheitsfrage"
+            inputMode="numeric"
+            placeholder="Ihre Antwort"
+            required
+            style={{ padding: 14, borderRadius: 8 }}
+          />
+        </label>
         <button type="submit" style={{
           padding: 15,
           background: "#344e41",
